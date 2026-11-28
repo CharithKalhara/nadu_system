@@ -34,6 +34,7 @@ class CreateStatement extends EditRecord
                         ->label('වයස')
                         ->numeric()
                         ->integer()
+                        ->extraInputAttributes(['onwheel' => 'event.preventDefault()'])
                         ->minValue(1)
                         ->required(),
                     Select::make('religion')
@@ -57,6 +58,7 @@ class CreateStatement extends EditRecord
                         ->label('වයස')
                         ->numeric()
                         ->integer()
+                        ->extraInputAttributes(['onwheel' => 'event.preventDefault()'])
                         ->minValue(1)
                         ->required(),
                     Select::make('guarantor_1_religion')
@@ -80,6 +82,7 @@ class CreateStatement extends EditRecord
                         ->label('වයස')
                         ->numeric()
                         ->integer()
+                        ->extraInputAttributes(['onwheel' => 'event.preventDefault()'])
                         ->minValue(1)
                         ->required(),
                     Select::make('guarantor_2_religion')
