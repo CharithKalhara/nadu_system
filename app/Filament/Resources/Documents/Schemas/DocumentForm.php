@@ -149,11 +149,8 @@ class DocumentForm
                                     Checkbox::make('selected')->label('')->default(false),
                                     TextInput::make('nadu_number')
                                         ->readOnly()
-                                ->extraInputAttributes(['style' => 'width: 8ch; min-width: 0'])
-                                ->extraAttributes(fn (TextInput $component): array => self::recipientRowClickAttributes($component)),
-                            TextInput::make('name')
-                                ->readOnly()
-                                ->extraAttributes(fn (TextInput $component): array => self::recipientRowClickAttributes($component)),
+                                        ->extraInputAttributes(['style' => 'width: 8ch; min-width: 0']),
+                                    TextInput::make('name')->readOnly(),
                                 ])
                                 ->default([])
                                 ->addable(false)
@@ -246,16 +243,6 @@ class DocumentForm
         }
 
         return $rows;
-    }
-
-    private static function recipientRowClickAttributes(TextInput $component): array
-    {
-        $selectedStatePath = preg_replace('/\.(?:name|nadu_number)$/', '.selected', $component->getStatePath());
-
-        return [
-            'class' => 'cursor-pointer',
-            'x-on:click' => "\$wire.set('{$selectedStatePath}', true)",
-        ];
     }
 
     private static function company(): ?Company
