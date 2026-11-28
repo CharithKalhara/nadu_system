@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class Company extends Model
 {
@@ -13,7 +14,7 @@ class Company extends Model
         'nadu_ankaya_format',
         'teeraka',
         'teeraka_name_with_initials',
-        'karyalaya',
+        'comasaris_id',
         'wibhaga_dinaya',
         'thinduwa_labadena_dinaya',
         'gewia_yuthu_dinaya',
@@ -33,4 +34,9 @@ class Company extends Model
         'second_sithasiya_receipt_no',
         'wibaga_sthanaya',
     ];
+
+    public function comasaris(): BelongsTo
+    {
+        return $this->belongsTo(CommissionerOffice::class, 'comasaris_id');
+    }
 }

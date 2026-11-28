@@ -11,7 +11,8 @@ class CommissionerOffice extends Model
     protected $table = 'comissoner_office';
 
     protected $fillable = [
-        'commissioner_name',
+        'comasaris_karyalaya_name',
+        'comasaris_name',
         'commissioner_title',
         'gazette_number',
         'gazette_date',

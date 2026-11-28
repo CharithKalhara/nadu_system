@@ -24,14 +24,17 @@ class CommissionerOfficeResource extends Resource
 
     protected static ?string $navigationLabel = 'Commissioner Offices';
 
-    protected static ?string $recordTitleAttribute = 'commissioner_name';
+    protected static ?string $recordTitleAttribute = 'comasaris_karyalaya_name';
 
     public static function form(Schema $schema): Schema
     {
         return $schema->components([
-            TextInput::make('commissioner_name')
-                ->label('කොමසාරිස් නම')
+            TextInput::make('comasaris_karyalaya_name')
+                ->label('කොමසාරිස් කාර්යාලයේ නම')
                 ->required()
+                ->maxLength(255),
+            TextInput::make('comasaris_name')
+                ->label('කොමසාරිස් නම')
                 ->maxLength(255),
             Select::make('commissioner_title')
                 ->label('ආමන්ත්‍රණය')
@@ -53,7 +56,8 @@ class CommissionerOfficeResource extends Resource
     public static function table(Table $table): Table
     {
         return $table->columns([
-            TextColumn::make('commissioner_name')->label('කොමසාරිස් නම')->searchable()->sortable(),
+            TextColumn::make('comasaris_karyalaya_name')->label('කොමසාරිස් කාර්යාලයේ නම')->searchable()->sortable(),
+            TextColumn::make('comasaris_name')->label('කොමසාරිස් නම')->searchable()->sortable(),
             TextColumn::make('commissioner_title')->label('ආමන්ත්‍රණය')->sortable(),
             TextColumn::make('gazette_number')->label('ගැසට් අංකය')->searchable(),
             TextColumn::make('gazette_date')->label('දිනය')->date(),

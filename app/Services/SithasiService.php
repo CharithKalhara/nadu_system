@@ -62,6 +62,12 @@ class SithasiService
         $template->setValue('ඇපකරු_2'.$suffix, $case->aepakaru2_nama ?? '');
         $template->setValue('තීරක'.$suffix, $company->teeraka ?? '');
         $template->setValue('කාර්යාලය'.$suffix, $company->karyalaya ?? '');
+        $officeName = (string) ($company->comasaris?->comasaris_karyalaya_name ?? '');
+        $officeSuffix = "\u{0D9A}\u{0DCF}\u{0DBB}\u{0DCA}\u{0DBA}\u{0DCF}\u{0DBD}\u{0DBA}";
+        $officeName = preg_replace('/\\s*'.preg_quote($officeSuffix, '/').'\\s*$/u', '', trim($officeName)) ?? trim($officeName);
+        $officeName = preg_replace('/\\s*karyalaya\\s*$/i', '', $officeName) ?? $officeName;
+        $template->setValue('කාර්යාලය'.$suffix, $officeName);
+
         $createdDate = now()->format('Y/m/d');
         $template->setValue('අද_දිනය'.$suffix, $createdDate);
         $template->setValue('ada_dinaya'.$suffix, $createdDate);

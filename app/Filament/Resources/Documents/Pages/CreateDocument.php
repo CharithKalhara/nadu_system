@@ -74,7 +74,7 @@ class CreateDocument extends CreateRecord
             $company->update(Arr::only($data, [
                 'nadu_ankaya_format',
                 'teeraka',
-                'karyalaya',
+                'comasaris_id',
                 'wibhaga_dinaya',
                 'welawa',
             ]));

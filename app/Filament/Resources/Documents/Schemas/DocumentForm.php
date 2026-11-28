@@ -4,6 +4,7 @@ namespace App\Filament\Resources\Documents\Schemas;
 
 use App\Support\CompanyContext;
 use App\Models\Company;
+use App\Models\CommissionerOffice;
 use App\Models\Nadu;
 use Filament\Forms\Components\DatePicker;
 use Filament\Forms\Components\Radio;
@@ -121,9 +122,14 @@ class DocumentForm
                     ->default(fn (): ?string => self::company()?->second_sithasiya_receipt_no)
                     ->visible(fn (Get $get): bool => $get('document_type') === 'thirakawara_journal'),
 
-                TextInput::make('karyalaya')
-                    ->label('කාර්යාලය')
-                    ->default(fn (): ?string => self::company()?->karyalaya)
+                Select::make('comasaris_id')
+                    ->label('කොමසාරිස් කාර්යාලයේ නම')
+                    ->options(fn (): array => CommissionerOffice::query()
+                        ->orderBy('comasaris_karyalaya_name')
+                        ->pluck('comasaris_karyalaya_name', 'id')
+                        ->all())
+                    ->searchable()
+                    ->default(fn (): ?int => self::company()?->comasaris_id)
                     ->visible(fn (Get $get): bool => $get('document_type') === 'sithasi')
                     ->required(fn (Get $get): bool => $get('document_type') === 'sithasi'),
 
