@@ -2,7 +2,7 @@
     <form wire:submit="save" class="space-y-6">
         {{ $this->getSchema('form') }}
 
-        <div class="company-data-form__actions flex justify-end">
+        <div class="company-data-form__actions flex justify-end" style="padding-top: 1.5rem;">
             <x-filament::button type="submit">
                 Save company data
             </x-filament::button>
