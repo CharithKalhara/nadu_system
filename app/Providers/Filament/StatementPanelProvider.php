@@ -29,7 +29,7 @@ class StatementPanelProvider extends PanelProvider
             ->domain(config('app.statement_domain'))
             ->path('')
             ->login(StatementOtpLogin::class)
-            ->brandName('Nadu Portal')
+            ->brandName('Nadu Statement')
             ->colors([
                 'primary' => Color::Amber,
             ])
