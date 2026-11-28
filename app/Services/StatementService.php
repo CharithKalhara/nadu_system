@@ -44,6 +44,8 @@ class StatementService
     public function fillTemplate(TemplateProcessor $template, Nadu $case, array $extraValues = []): void
     {
         $company = app(CompanyContext::class)->company();
+        $companyName = $company?->company_name ?? '';
+        $companyName = preg_replace('/සමිතිය$/u', 'සමිතියේ', $companyName) ?? $companyName;
         $loanDate = $case->dun_dinaya
             ? Carbon::parse($case->dun_dinaya)->format('Y-m-d')
             : '';
@@ -53,7 +55,7 @@ class StatementService
         $monthlyInstallment = $term > 0 ? number_format($total / $term, 2) : '';
 
         $values = [
-            'සමිතිය' => $company?->company_name ?? '',
+            'සමිතිය' => $companyName,
             'නඩු_අංකය' => $case->nadu_ankaya ?? '',
             'ණයකරු_1' => $case->nayakaru1_nama ?? '',
             'ණයකරු1' => $case->nayakaru1_nama ?? '',
