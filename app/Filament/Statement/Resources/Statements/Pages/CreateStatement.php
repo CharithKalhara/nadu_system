@@ -8,7 +8,6 @@ use App\Services\StatementService;
 use Filament\Actions\Action;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\TextInput;
-use Filament\Notifications\Actions\Action as NotificationAction;
 use Filament\Notifications\Notification;
 use Filament\Resources\Pages\EditRecord;
 use Filament\Schemas\Components\Section;
@@ -154,14 +153,6 @@ class CreateStatement extends EditRecord
 
         Notification::make()
             ->title('Statement generated successfully.')
-            ->body('If the download did not start, use the button below.')
-            ->actions([
-                NotificationAction::make('download')
-                    ->label('Download document')
-                    ->url($downloadUrl)
-                    ->openUrlInNewTab(),
-            ])
-            ->persistent()
             ->success()
             ->send();
 
