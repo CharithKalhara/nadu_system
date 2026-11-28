@@ -68,6 +68,14 @@ class CreateDocument extends CreateRecord
     {
         $company = app(CompanyContext::class)->resolve(request());
 
+        if ($data['document_type'] === 'sithasi') {
+            $company->update([
+                'wibhaga_dinaya' => $data['wibhaga_dinaya'],
+                'welawa' => $data['welawa'],
+                'wibaga_sthanaya' => $data['wibaga_sthanaya'],
+            ]);
+        }
+
         if (in_array($data['document_type'], ['sithasi', 'statement', 'cover_page', 'envelope', 'thinduwa_yawima', 'thinduwa_written', 'thirakawara_journal', 'mudritha_pradanaya', 'mudritha_pradanaya_second_page', 'wibaga_dinaya_1', 'wibaga_dinaya_2', 'mul_kola_2', 'hethupata'], true)) {
             $naduIds = $data['scope'] === 'all'
                 ? Nadu::query()->where('company_id', $company->id)->pluck('id')->all()

@@ -3,9 +3,12 @@
 namespace App\Filament\Resources\Documents\Schemas;
 
 use App\Models\Nadu;
+use App\Models\Company;
 use App\Support\CompanyContext;
+use Filament\Forms\Components\DatePicker;
 use Filament\Forms\Components\Radio;
 use Filament\Forms\Components\Select;
+use Filament\Forms\Components\TextInput;
 use Filament\Schemas\Components\Utilities\Get;
 use Filament\Schemas\Schema;
 
@@ -52,6 +55,30 @@ class DocumentForm
                 ->live()
                 ->required(),
 
+            DatePicker::make('wibhaga_dinaya')
+                ->label('විභාග දිනය')
+                ->default(fn (): ?string => self::company()?->wibhaga_dinaya)
+                ->visible(fn (Get $get): bool => $get('document_type') === 'sithasi')
+                ->required(fn (Get $get): bool => $get('document_type') === 'sithasi'),
+
+            TextInput::make('welawa')
+                ->label('වේලාව (24 පැය)')
+                ->placeholder('HH:MM')
+                ->rule('date_format:H:i')
+                ->default(function (): ?string {
+                    $time = self::company()?->welawa;
+
+                    return $time ? substr($time, 0, 5) : null;
+                })
+                ->visible(fn (Get $get): bool => $get('document_type') === 'sithasi')
+                ->required(fn (Get $get): bool => $get('document_type') === 'sithasi'),
+
+            TextInput::make('wibaga_sthanaya')
+                ->label('විභාග ස්ථානය')
+                ->default(fn (): ?string => self::company()?->wibaga_sthanaya)
+                ->visible(fn (Get $get): bool => $get('document_type') === 'sithasi')
+                ->required(fn (Get $get): bool => $get('document_type') === 'sithasi'),
+
             Radio::make('scope')
                 ->label('Generate For')
                 ->options([
@@ -93,5 +120,10 @@ class DocumentForm
             ->orderBy('nadu_ankaya')
             ->pluck('nadu_ankaya', 'id')
             ->all();
+    }
+
+    private static function company(): ?Company
+    {
+        return app(CompanyContext::class)->company();
     }
 }
