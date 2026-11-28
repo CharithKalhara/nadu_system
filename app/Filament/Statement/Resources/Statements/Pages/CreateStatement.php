@@ -23,7 +23,7 @@ class CreateStatement extends EditRecord
 
     public function form(Schema $schema): Schema
     {
-        return $schema->columns(1)->components([
+        return $schema->columns(2)->components([
             Section::make('ණයකරු')
                 ->schema([
                     TextInput::make('borrower_name')
@@ -39,8 +39,7 @@ class CreateStatement extends EditRecord
                         ->label('ආගම')
                         ->required(),
                 ])
-                ->columns(1)
-                ->columnSpanFull(),
+                ->columns(1),
             Section::make('ඇපකරු 1')
                 ->schema([
                     TextInput::make('guarantor_1_name')
@@ -56,8 +55,7 @@ class CreateStatement extends EditRecord
                         ->label('ආගම')
                         ->required(),
                 ])
-                ->columns(1)
-                ->columnSpanFull(),
+                ->columns(1),
             Section::make('ඇපකරු 2')
                 ->schema([
                     TextInput::make('guarantor_2_name')
@@ -73,8 +71,7 @@ class CreateStatement extends EditRecord
                         ->label('ආගම')
                         ->required(),
                 ])
-                ->columns(1)
-                ->columnSpanFull(),
+                ->columns(1),
             Section::make('ප්‍රකාශන මුදල්')
                 ->schema([
                     TextInput::make('total')
@@ -95,7 +92,6 @@ class CreateStatement extends EditRecord
                         ->required(),
                 ])
                 ->columns(1)
-                ->columnSpanFull(),
         ]);
     }
 
