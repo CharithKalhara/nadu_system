@@ -6,10 +6,14 @@
                     <p class="company-dashboard__eyebrow">Company dashboard</p>
                     <h1 class="company-dashboard__title">{{ $this->company->company_name }}</h1>
                 </div>
-                <a href="{{ $this->getCompanyDataUrl() }}" class="company-dashboard__settings-link">
-                    <x-filament::icon icon="heroicon-o-cog-6-tooth" />
-                    <span>Company Settings</span>
-                </a>
+                <x-filament::button
+                    tag="a"
+                    :href="$this->getCompanyDataUrl()"
+                    icon="heroicon-o-cog-6-tooth"
+                    color="primary"
+                >
+                    Company Settings
+                </x-filament::button>
             </div>
         </x-filament::section>
 
