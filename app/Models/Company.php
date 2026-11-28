@@ -11,6 +11,7 @@ class Company extends Model
         'company_name',
         'table_name',
         'status',
+        'statement_otp',
         'nadu_ankaya_format',
         'teeraka',
         'teeraka_name_with_initials',
@@ -33,6 +34,10 @@ class Company extends Model
         'second_sithasiya_post_office',
         'second_sithasiya_receipt_no',
         'wibaga_sthanaya',
+    ];
+
+    protected $hidden = [
+        'statement_otp',
     ];
 
     public function comasaris(): BelongsTo

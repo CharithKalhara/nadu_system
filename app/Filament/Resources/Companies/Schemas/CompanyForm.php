@@ -4,6 +4,7 @@ namespace App\Filament\Resources\Companies\Schemas;
 
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\TextInput;
+use Filament\Schemas\Components\Utilities\Get;
 use Filament\Schemas\Schema;
 
 class CompanyForm
@@ -23,7 +24,14 @@ class CompanyForm
                         'completed' => 'Completed',
                     ])
                     ->default('completed')
+                    ->live()
                     ->required(),
+                TextInput::make('statement_otp')
+                    ->label('Statement Portal OTP')
+                    ->readOnly()
+                    ->dehydrated(false)
+                    ->copyable()
+                    ->visible(fn (Get $get): bool => $get('status') === 'typing_statement'),
             ]);
     }
 }

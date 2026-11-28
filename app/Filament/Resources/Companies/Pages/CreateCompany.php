@@ -3,7 +3,9 @@
 namespace App\Filament\Resources\Companies\Pages;
 
 use App\Filament\Resources\Companies\CompanyResource;
+use App\Services\StatementOtpService;
 use App\Support\CaseTableSchema;
+use Filament\Notifications\Notification;
 use Filament\Resources\Pages\CreateRecord;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\DB;
@@ -15,6 +17,10 @@ class CreateCompany extends CreateRecord
 
     protected function mutateFormDataBeforeCreate(array $data): array
     {
+        if (($data['status'] ?? null) === 'typing_statement') {
+            $data['statement_otp'] = app(StatementOtpService::class)->generateUnique();
+        }
+
         // Get all tables in companies database
         $tables = DB::connection('companies')->select('SHOW TABLES');
 
@@ -50,5 +56,14 @@ class CreateCompany extends CreateRecord
                 CaseTableSchema::define($table);
             }
         );
+
+        if ($this->record->status === 'typing_statement') {
+            Notification::make()
+                ->title('Statement portal OTP created')
+                ->body('OTP: '.$this->record->statement_otp)
+                ->success()
+                ->persistent()
+                ->send();
+        }
     }
 }

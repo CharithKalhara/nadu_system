@@ -7,6 +7,7 @@ use Filament\Http\Middleware\AuthenticateSession;
 use Filament\Http\Middleware\DisableBladeIconComponents;
 use Filament\Http\Middleware\DispatchServingFilamentEvent;
 use App\Filament\Statement\Pages\StatementDashboard;
+use App\Filament\Statement\Pages\StatementOtpLogin;
 use Filament\Panel;
 use Filament\PanelProvider;
 use Filament\Support\Colors\Color;
@@ -27,7 +28,7 @@ class StatementPanelProvider extends PanelProvider
             ->id('statement')
             ->domain(config('app.statement_domain'))
             ->path('')
-            ->login()
+            ->login(StatementOtpLogin::class)
             ->brandName('Nadu Statement Portal')
             ->colors([
                 'primary' => Color::Amber,
