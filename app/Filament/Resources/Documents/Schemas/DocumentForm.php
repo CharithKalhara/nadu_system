@@ -106,13 +106,15 @@ class DocumentForm
                 ->helperText('Check only the people you want included in the recipient directory.')
                 ->table([
                     TableColumn::make('Include'),
-                    TableColumn::make('Nadu Number'),
+                    TableColumn::make('Nadu Number')->width('100px'),
                     TableColumn::make('Name'),
                 ])
                 ->schema([
                     Hidden::make('selection'),
                     Checkbox::make('selected')->label('')->default(false),
-                    TextInput::make('nadu_number')->readOnly(),
+                    TextInput::make('nadu_number')
+                        ->readOnly()
+                        ->extraInputAttributes(['style' => 'width: 5ch; min-width: 0']),
                     TextInput::make('name')->readOnly(),
                 ])
                 ->default(fn (): array => self::getRecipientRows())
