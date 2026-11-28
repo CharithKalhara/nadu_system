@@ -23,7 +23,7 @@ class CreateStatement extends EditRecord
 
     public function form(Schema $schema): Schema
     {
-        return $schema->components([
+        return $schema->columns(1)->components([
             Section::make('Borrower')
                 ->schema([
                     TextInput::make('borrower_name')
@@ -39,7 +39,8 @@ class CreateStatement extends EditRecord
                         ->label('ආගම')
                         ->required(),
                 ])
-                ->columns(3),
+                ->columns(1)
+                ->columnSpanFull(),
             Section::make('Guarantor 1')
                 ->schema([
                     TextInput::make('guarantor_1_name')
@@ -55,7 +56,8 @@ class CreateStatement extends EditRecord
                         ->label('ආගම')
                         ->required(),
                 ])
-                ->columns(3),
+                ->columns(1)
+                ->columnSpanFull(),
             Section::make('Guarantor 2 (Optional)')
                 ->schema([
                     TextInput::make('guarantor_2_name')
@@ -68,7 +70,29 @@ class CreateStatement extends EditRecord
                     TextInput::make('guarantor_2_religion')
                         ->label('ආගම'),
                 ])
-                ->columns(3),
+                ->columns(1)
+                ->columnSpanFull(),
+            Section::make('Statement amounts')
+                ->schema([
+                    TextInput::make('total')
+                        ->label('එකතුව')
+                        ->numeric()
+                        ->minValue(0)
+                        ->required(),
+                    TextInput::make('term')
+                        ->label('කාලය')
+                        ->numeric()
+                        ->integer()
+                        ->minValue(1)
+                        ->required(),
+                    TextInput::make('monthly_installment')
+                        ->label('මාසික වාරිකය')
+                        ->numeric()
+                        ->minValue(0)
+                        ->required(),
+                ])
+                ->columns(1)
+                ->columnSpanFull(),
         ]);
     }
 
@@ -76,11 +100,16 @@ class CreateStatement extends EditRecord
     {
         /** @var Nadu $case */
         $case = $this->getRecord();
+        $total = (float) ($case->total ?? 0);
+        $term = (int) ($case->kalaya ?? 0);
 
         return array_merge($data, [
             'borrower_name' => $case->nayakaru1_nama,
             'guarantor_1_name' => $case->aepakaru1_nama,
             'guarantor_2_name' => $case->aepakaru2_nama,
+            'total' => number_format($total, 2, '.', ''),
+            'term' => $term ?: null,
+            'monthly_installment' => $term > 0 ? number_format($total / $term, 2, '.', '') : null,
         ]);
     }
 

@@ -84,6 +84,9 @@ class StatementService
         $values['ණයකරු_1'] = (string) ($extraValues['borrower_name'] ?? $case->nayakaru1_nama ?? '');
         $values['ඇපකරු_1'] = (string) ($extraValues['guarantor_1_name'] ?? $case->aepakaru1_nama ?? '');
         $values['ඇපකරු_2'] = (string) ($extraValues['guarantor_2_name'] ?? $case->aepakaru2_nama ?? '');
+        $values['එකතුව'] = number_format((float) ($extraValues['total'] ?? $total), 2);
+        $values['කාලය'] = (string) ($extraValues['term'] ?? ($term ?: ''));
+        $values['මාසික_වාරිකය'] = number_format((float) ($extraValues['monthly_installment'] ?? ($term > 0 ? $total / $term : 0)), 2);
         $values['වයස_ඇපකරු_1'] = (string) ($extraValues['guarantor_1_age'] ?? '');
         $values['ආගම_ඇපකරු_1'] = (string) ($extraValues['guarantor_1_religion'] ?? '');
         $values['වයස_ඇපකරු_2'] = (string) ($extraValues['guarantor_2_age'] ?? '');
