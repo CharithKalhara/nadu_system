@@ -6,6 +6,10 @@
                     <p class="company-dashboard__eyebrow">Company dashboard</p>
                     <h1 class="company-dashboard__title">{{ $this->company->company_name }}</h1>
                 </div>
+                <a href="{{ $this->getCompanyDataUrl() }}" class="company-dashboard__settings-link">
+                    <x-filament::icon icon="heroicon-o-cog-6-tooth" />
+                    <span>Company Settings</span>
+                </a>
             </div>
         </x-filament::section>
 
@@ -57,27 +61,6 @@
 
                         <span class="quick-action-card__count">{{ number_format($this->documentCount) }}</span>
                         <span class="quick-action-card__count-label">Total documents</span>
-                    </span>
-                </a>
-
-                <a href="{{ $this->getCompanyDataUrl() }}" class="quick-action-card quick-action-card--company-data">
-                    <span class="quick-action-card__decoration" aria-hidden="true"></span>
-
-                    <span class="quick-action-card__icon">
-                        <x-filament::icon icon="heroicon-o-building-office-2" />
-                    </span>
-
-                    <span class="quick-action-card__content">
-                        <span class="quick-action-card__topline">
-                            <span>
-                                <span class="quick-action-card__title">Company Data</span>
-                                <span class="quick-action-card__description">View and edit all settings used to generate company documents.</span>
-                            </span>
-
-                            <x-filament::icon icon="heroicon-o-arrow-right" class="quick-action-card__arrow" />
-                        </span>
-
-                        <span class="quick-action-card__count-label quick-action-card__company-link">Manage company settings</span>
                     </span>
                 </a>
 
