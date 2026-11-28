@@ -254,7 +254,7 @@ class DocumentForm
 
         return [
             'class' => 'cursor-pointer',
-            'x-on:click' => "\$wire.set('{$selectedStatePath}', ! \$wire.get('{$selectedStatePath}'))",
+            'x-on:click' => "\$wire.set('{$selectedStatePath}', true)",
         ];
     }
 
