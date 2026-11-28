@@ -11,8 +11,9 @@ class BlockTypingHostFromAdmin
     public function handle(Request $request, Closure $next): Response
     {
         $typingDomain = config('app.typing_domain');
+        $statementDomain = config('app.statement_domain');
 
-        if (strcasecmp($request->getHost(), $typingDomain) === 0) {
+        if (in_array(strtolower($request->getHost()), array_map('strtolower', array_filter([$typingDomain, $statementDomain])), true)) {
             abort(404);
         }
 

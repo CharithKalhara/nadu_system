@@ -16,6 +16,7 @@ return [
     'name' => env('APP_NAME', 'Laravel'),
 
     'typing_domain' => env('TYPING_DOMAIN', 'typing.naduoffice.com.lk'),
+    'statement_domain' => env('STATEMENT_DOMAIN', 'statement.naduoffice.com.lk'),
 
     /*
     |--------------------------------------------------------------------------

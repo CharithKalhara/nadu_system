@@ -23,6 +23,7 @@ class UserForm
                     ->options([
                         'admin' => 'Administrator',
                         'typing' => 'Typing',
+                        'statement_typing' => 'Statement Typing',
                     ])
                     ->default('typing')
                     ->required(),

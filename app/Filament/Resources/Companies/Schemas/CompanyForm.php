@@ -19,6 +19,7 @@ class CompanyForm
                 Select::make('status')
                     ->options([
                         'typing' => 'Typing',
+                        'typing_statement' => 'Typing Statement',
                         'completed' => 'Completed',
                     ])
                     ->default('completed')

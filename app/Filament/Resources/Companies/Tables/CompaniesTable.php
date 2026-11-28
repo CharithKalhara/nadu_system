@@ -30,7 +30,11 @@ class CompaniesTable
 
                 Tables\Columns\TextColumn::make('status')
                     ->badge()
-                    ->color(fn (string $state): string => $state === 'typing' ? 'warning' : 'success')
+                    ->color(fn (string $state): string => match ($state) {
+                        'typing' => 'warning',
+                        'typing_statement' => 'info',
+                        default => 'success',
+                    })
                     ->sortable(),
 
                 Tables\Columns\TextColumn::make('created_at')

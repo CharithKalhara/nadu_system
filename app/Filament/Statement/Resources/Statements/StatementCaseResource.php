@@ -1,0 +1,57 @@
+<?php
+
+namespace App\Filament\Statement\Resources\Statements;
+
+use App\Filament\Statement\Resources\Statements\Pages\ListStatementCases;
+use App\Filament\Statement\Resources\Statements\Tables\StatementCasesTable;
+use App\Models\Nadu;
+use App\Support\StatementCompanyContext;
+use BackedEnum;
+use Filament\Panel;
+use Filament\Resources\Resource;
+use Filament\Schemas\Schema;
+use Filament\Support\Icons\Heroicon;
+use Filament\Tables\Table;
+use Illuminate\Database\Eloquent\Builder;
+
+class StatementCaseResource extends Resource
+{
+    protected static ?string $model = Nadu::class;
+
+    protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedDocumentText;
+
+    protected static bool $shouldRegisterNavigation = false;
+
+    protected static ?string $modelLabel = 'Case';
+
+    protected static ?string $pluralModelLabel = 'Cases';
+
+    public static function form(Schema $schema): Schema
+    {
+        return $schema->components([]);
+    }
+
+    public static function table(Table $table): Table
+    {
+        return StatementCasesTable::configure($table);
+    }
+
+    public static function getEloquentQuery(): Builder
+    {
+        $company = app(StatementCompanyContext::class)->resolve(request());
+
+        return parent::getEloquentQuery()->where('company_id', $company->getKey());
+    }
+
+    public static function getRoutePrefix(Panel $panel): string
+    {
+        return 'companies/{company}/statements';
+    }
+
+    public static function getPages(): array
+    {
+        return [
+            'index' => ListStatementCases::route('/'),
+        ];
+    }
+}

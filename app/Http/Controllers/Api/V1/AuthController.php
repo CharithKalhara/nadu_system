@@ -21,7 +21,9 @@ class AuthController extends Controller
 
         $user = User::query()->where('email', $credentials['email'])->first();
 
-        if (! $user || ! Hash::check($credentials['password'], $user->password)) {
+        if (! $user
+            || $user->role === 'statement_typing'
+            || ! Hash::check($credentials['password'], $user->password)) {
             Log::notice('mobile_api.auth.failed', ['ip' => $request->ip()]);
 
             return response()->json(['message' => 'Invalid email or password.'], 401);

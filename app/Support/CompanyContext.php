@@ -103,7 +103,7 @@ class CompanyContext
         $referer = $request->headers->get('referer');
         $path = $referer ? parse_url($referer, PHP_URL_PATH) : null;
 
-        if (is_string($path) && preg_match('#/companies/(\d+)/(?:nadus|documents)(?:/|$)#', $path, $matches)) {
+        if (is_string($path) && preg_match('#/companies/(\d+)/(?:nadus|documents|statements)(?:/|$)#', $path, $matches)) {
             return $matches[1];
         }
 
