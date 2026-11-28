@@ -72,7 +72,7 @@ class CreateDocument extends CreateRecord
             $company->update([
                 'wibhaga_dinaya' => $data['wibhaga_dinaya'],
                 'welawa' => $data['welawa'],
-                'wibaga_sthanaya' => $data['wibaga_sthanaya'],
+                'comasaris_id' => $data['comasaris_id'],
             ]);
         }
 

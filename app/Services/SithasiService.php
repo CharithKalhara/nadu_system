@@ -67,6 +67,8 @@ class SithasiService
         $officeName = preg_replace('/\\s*'.preg_quote($officeSuffix, '/').'\\s*$/u', '', trim($officeName)) ?? trim($officeName);
         $officeName = preg_replace('/\\s*karyalaya\\s*$/i', '', $officeName) ?? $officeName;
         $template->setValue('කාර්යාලය'.$suffix, $officeName);
+        $commissionerName = (string) ($company->comasaris?->comasaris_name ?: $officeName);
+        $template->setValue('කොමසාරිස්'.$suffix, $commissionerName);
 
         $createdDate = now()->format('Y/m/d');
         $template->setValue('අද_දිනය'.$suffix, $createdDate);
