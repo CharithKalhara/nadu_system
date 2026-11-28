@@ -28,7 +28,6 @@ class DocumentForm
         'wibaga_dinaya_2',
         'mul_kola_2',
         'hethupata',
-        'recipient_directory',
     ];
 
     public static function configure(Schema $schema): Schema
@@ -92,6 +91,15 @@ class DocumentForm
                 ->visible(fn (Get $get): bool => in_array($get('document_type'), self::BULK_DOCUMENT_TYPES, true))
                 ->required(fn (Get $get): bool => in_array($get('document_type'), self::BULK_DOCUMENT_TYPES, true)),
 
+            Select::make('recipient_selections')
+                ->label('Select Recipients')
+                ->helperText('Choose individual people. Each option shows the person’s case number and address.')
+                ->options(fn (): array => self::getRecipientOptions())
+                ->multiple()
+                ->searchable()
+                ->visible(fn (Get $get): bool => $get('document_type') === 'recipient_directory')
+                ->required(fn (Get $get): bool => $get('document_type') === 'recipient_directory'),
+
             Select::make('nadu_ids')
                 ->label('Select Records')
                 ->options(fn (): array => self::getNaduOptions())
@@ -122,6 +130,48 @@ class DocumentForm
             ->orderBy('nadu_ankaya')
             ->pluck('nadu_ankaya', 'id')
             ->all();
+    }
+
+    private static function getRecipientOptions(): array
+    {
+        $companyId = app(CompanyContext::class)->id();
+
+        if (! $companyId) {
+            return [];
+        }
+
+        $options = [];
+
+        foreach (Nadu::query()->where('company_id', $companyId)->orderBy('nadu_ankaya')->get() as $nadu) {
+            $people = [
+                ['Nayakaru 1', $nadu->nayakaru1_nama, $nadu->nayakaru1_lipinaya1, $nadu->nayakaru1_lipinaya2, $nadu->nayakaru1_lipinaya3],
+                ['Nayakaru 2', $nadu->nayakaru2_nama, $nadu->nayakaru2_lipinaya1, $nadu->nayakaru2_lipinaya2, $nadu->nayakaru2_lipinaya3],
+                ['Aepakaru 1', $nadu->aepakaru1_nama, $nadu->aepakaru1_lipinaya1, $nadu->aepakaru1_lipinaya2, $nadu->aepakaru1_lipinaya3],
+                ['Aepakaru 2', $nadu->aepakaru2_nama, $nadu->aepakaru2_lipinaya1, $nadu->aepakaru2_lipinaya2, $nadu->aepakaru2_lipinaya3],
+            ];
+
+            foreach ($people as $index => [$role, $name, $line1, $line2, $line3]) {
+                $name = trim((string) $name);
+
+                if ($name === '') {
+                    continue;
+                }
+
+                $address = implode(', ', array_filter(array_map(
+                    fn ($line): string => trim((string) $line),
+                    [$line1, $line2, $line3],
+                )));
+
+                $options["{$nadu->id}:{$index}"] = trim(implode(' — ', array_filter([
+                    $name,
+                    $role,
+                    'Case '.($nadu->nadu_ankaya ?? ''),
+                    $address,
+                ])));
+            }
+        }
+
+        return $options;
     }
 
     private static function company(): ?Company

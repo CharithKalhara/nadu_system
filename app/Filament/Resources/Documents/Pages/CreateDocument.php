@@ -81,11 +81,8 @@ class CreateDocument extends CreateRecord
         }
 
         if ($data['document_type'] === 'recipient_directory') {
-            $naduIds = $data['scope'] === 'all'
-                ? Nadu::query()->where('company_id', $company->id)->pluck('id')->all()
-                : $data['nadu_ids'];
-
-            $document = app(RecipientDirectoryService::class)->createDocumentForNaduIds($naduIds);
+            $document = app(RecipientDirectoryService::class)
+                ->createDocumentForRecipientSelections($data['recipient_selections']);
 
             Notification::make()
                 ->title("Recipient directory generated for {$document->bulk_record_count} recipient(s).")

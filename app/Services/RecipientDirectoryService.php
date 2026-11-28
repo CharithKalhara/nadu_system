@@ -2,14 +2,14 @@
 
 namespace App\Services;
 
-use App\Support\CompanyContext;
-use App\Models\Nadu;
 use App\Models\Document;
-use Illuminate\Support\Facades\Auth;
+use App\Models\Nadu;
+use App\Support\CompanyContext;
 use DOMDocument;
 use DOMElement;
 use DOMXPath;
 use Illuminate\Support\LazyCollection;
+use Illuminate\Support\Facades\Auth;
 use InvalidArgumentException;
 use PhpOffice\PhpWord\TemplateProcessor;
 use RuntimeException;
@@ -19,7 +19,18 @@ class RecipientDirectoryService
 {
     public function createDocumentForNaduIds(array $naduIds): Document
     {
-        $generated = $this->generateForNaduIds($naduIds);
+        return $this->createDocument($this->generateForNaduIds($naduIds));
+    }
+
+    /** @param array<int, string> $recipientSelections */
+    public function createDocumentForRecipientSelections(array $recipientSelections): Document
+    {
+        return $this->createDocument($this->generateForRecipientSelections($recipientSelections));
+    }
+
+    /** @param array{path: string, fileName: string, recipientCount: int, firstNaduId: int} $generated */
+    private function createDocument(array $generated): Document
+    {
 
         $document = Document::create([
             'company_id' => app(CompanyContext::class)->id(),
@@ -49,12 +60,6 @@ class RecipientDirectoryService
             throw new InvalidArgumentException('Select at least one Nadu record.');
         }
 
-        $templatePath = storage_path('app/documents/directory.docx');
-
-        if (! is_file($templatePath)) {
-            throw new RuntimeException('The recipient directory template was not found.');
-        }
-
         $recipients = $this->getRecipients($naduIds);
 
         if ($recipients === []) {
@@ -69,6 +74,78 @@ class RecipientDirectoryService
 
         if ($firstNaduId === null) {
             throw new RuntimeException('No Nadu records were found for the current company.');
+        }
+
+        return $this->generateDirectory($recipients, (int) $firstNaduId);
+    }
+
+    /**
+     * @param array<int, string> $recipientSelections Values use the format "naduId:personIndex".
+     * @return array{path: string, fileName: string, recipientCount: int, firstNaduId: int}
+     */
+    public function generateForRecipientSelections(array $recipientSelections): array
+    {
+        $selections = collect($recipientSelections)
+            ->map(fn ($selection): ?array => preg_match('/^(\d+):([0-3])$/', (string) $selection, $matches)
+                ? ['nadu_id' => (int) $matches[1], 'person_index' => (int) $matches[2]]
+                : null)
+            ->filter()
+            ->unique(fn (array $selection): string => $selection['nadu_id'].':'.$selection['person_index'])
+            ->values();
+
+        if ($selections->isEmpty()) {
+            throw new InvalidArgumentException('Select at least one recipient.');
+        }
+
+        $nadus = Nadu::query()
+            ->where('company_id', app(CompanyContext::class)->id())
+            ->whereKey($selections->pluck('nadu_id')->unique())
+            ->get()
+            ->keyBy('id');
+        $recipients = [];
+        $firstNaduId = null;
+
+        foreach ($selections as $selection) {
+            $nadu = $nadus->get($selection['nadu_id']);
+
+            if (! $nadu) {
+                continue;
+            }
+
+            $person = $this->personFields($nadu)[$selection['person_index']];
+            $name = trim((string) $person[0]);
+
+            if ($name === '') {
+                continue;
+            }
+
+            $recipients[] = [
+                'nadu_no' => (string) ($nadu->nadu_ankaya ?? ''),
+                'name' => $name,
+                'address' => implode(', ', array_filter(array_map(
+                    fn ($line): string => trim((string) $line),
+                    array_slice($person, 1),
+                ))),
+            ];
+            $firstNaduId ??= (int) $nadu->id;
+        }
+
+        if ($recipients === [] || $firstNaduId === null) {
+            throw new InvalidArgumentException('The selected recipients were not found in this company.');
+        }
+
+        return $this->generateDirectory($recipients, (int) $firstNaduId);
+    }
+
+    /** @param array<int, array{nadu_no: string, name: string, address: string}> $recipients
+     *  @return array{path: string, fileName: string, recipientCount: int, firstNaduId: int}
+     */
+    private function generateDirectory(array $recipients, int $firstNaduId): array
+    {
+        $templatePath = storage_path('app/documents/directory.docx');
+
+        if (! is_file($templatePath)) {
+            throw new RuntimeException('The recipient directory template was not found.');
         }
 
         $template = new TemplateProcessor($templatePath);
@@ -97,7 +174,7 @@ class RecipientDirectoryService
             'path' => $path,
             'fileName' => $fileName,
             'recipientCount' => count($recipients),
-            'firstNaduId' => (int) $firstNaduId,
+            'firstNaduId' => $firstNaduId,
         ];
     }
 
@@ -174,12 +251,7 @@ class RecipientDirectoryService
         $recipients = [];
 
         $this->selectedNadus($naduIds)->each(function (Nadu $nadu) use (&$recipients): void {
-            foreach ([
-                [$nadu->nayakaru1_nama, $nadu->nayakaru1_lipinaya1, $nadu->nayakaru1_lipinaya2, $nadu->nayakaru1_lipinaya3],
-                [$nadu->nayakaru2_nama, $nadu->nayakaru2_lipinaya1, $nadu->nayakaru2_lipinaya2, $nadu->nayakaru2_lipinaya3],
-                [$nadu->aepakaru1_nama, $nadu->aepakaru1_lipinaya1, $nadu->aepakaru1_lipinaya2, $nadu->aepakaru1_lipinaya3],
-                [$nadu->aepakaru2_nama, $nadu->aepakaru2_lipinaya1, $nadu->aepakaru2_lipinaya2, $nadu->aepakaru2_lipinaya3],
-            ] as [$name, $addressLine1, $addressLine2, $addressLine3]) {
+            foreach ($this->personFields($nadu) as [$name, $addressLine1, $addressLine2, $addressLine3]) {
                 $name = trim((string) $name);
 
                 if ($name === '') {
@@ -199,6 +271,17 @@ class RecipientDirectoryService
         });
 
         return $recipients;
+    }
+
+    /** @return array<int, array{0: mixed, 1: mixed, 2: mixed, 3: mixed}> */
+    private function personFields(Nadu $nadu): array
+    {
+        return [
+            [$nadu->nayakaru1_nama, $nadu->nayakaru1_lipinaya1, $nadu->nayakaru1_lipinaya2, $nadu->nayakaru1_lipinaya3],
+            [$nadu->nayakaru2_nama, $nadu->nayakaru2_lipinaya1, $nadu->nayakaru2_lipinaya2, $nadu->nayakaru2_lipinaya3],
+            [$nadu->aepakaru1_nama, $nadu->aepakaru1_lipinaya1, $nadu->aepakaru1_lipinaya2, $nadu->aepakaru1_lipinaya3],
+            [$nadu->aepakaru2_nama, $nadu->aepakaru2_lipinaya1, $nadu->aepakaru2_lipinaya2, $nadu->aepakaru2_lipinaya3],
+        ];
     }
 
     /**
