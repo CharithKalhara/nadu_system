@@ -4,6 +4,7 @@ namespace App\Filament\Pages;
 
 use App\Support\CompanyContext;
 use App\Models\Company;
+use App\Models\CommissionerOffice;
 use App\Models\Document;
 use App\Models\Nadu;
 use Filament\Pages\Page;
@@ -24,6 +25,8 @@ class CompanyDashboard extends Page
 
     public int $documentCount = 0;
 
+    public int $commissionerOfficeCount = 0;
+
     public function mount(): void
     {
         $companyId = request()->query('company', app(CompanyContext::class)->id());
@@ -43,6 +46,8 @@ class CompanyDashboard extends Page
         $this->documentCount = Document::query()
             ->where('company_id', $this->company->id)
             ->count();
+
+        $this->commissionerOfficeCount = CommissionerOffice::query()->count();
     }
 
     public function getTitle(): string
@@ -60,6 +65,13 @@ class CompanyDashboard extends Page
     public function getDocumentsUrl(): string
     {
         return route('filament.admin.resources.documents.index', [
+            'company' => $this->company->id,
+        ]);
+    }
+
+    public function getCommissionerOfficesUrl(): string
+    {
+        return route('filament.admin.resources.commissioner-offices.index', [
             'company' => $this->company->id,
         ]);
     }
