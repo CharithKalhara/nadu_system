@@ -81,8 +81,13 @@ class CreateDocument extends CreateRecord
         }
 
         if ($data['document_type'] === 'recipient_directory') {
+            $recipientSelections = collect($data['recipient_rows'] ?? [])
+                ->filter(fn ($row): bool => is_array($row) && (bool) ($row['selected'] ?? false))
+                ->pluck('selection')
+                ->all();
+
             $document = app(RecipientDirectoryService::class)
-                ->createDocumentForRecipientSelections($data['recipient_selections'] ?? []);
+                ->createDocumentForRecipientSelections($recipientSelections);
 
             Notification::make()
                 ->title("Recipient directory generated for {$document->bulk_record_count} recipient(s).")

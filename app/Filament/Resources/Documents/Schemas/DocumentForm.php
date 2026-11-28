@@ -6,9 +6,13 @@ use App\Models\Nadu;
 use App\Models\Company;
 use App\Support\CompanyContext;
 use Filament\Forms\Components\DatePicker;
+use Filament\Forms\Components\Hidden;
+use Filament\Forms\Components\Repeater;
+use Filament\Forms\Components\Repeater\TableColumn;
 use Filament\Forms\Components\Radio;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\TextInput;
+use Filament\Forms\Components\Toggle;
 use Filament\Schemas\Components\Utilities\Get;
 use Filament\Schemas\Components\Utilities\Set;
 use Filament\Schemas\Schema;
@@ -55,6 +59,11 @@ class DocumentForm
                 ])
                 ->default('sithasi')
                 ->live()
+                ->afterStateUpdated(function ($state, Set $set): void {
+                    if ($state === 'recipient_directory') {
+                        $set('recipient_rows', self::getRecipientRows());
+                    }
+                })
                 ->required(),
 
             DatePicker::make('wibhaga_dinaya')
@@ -92,26 +101,30 @@ class DocumentForm
                 ->visible(fn (Get $get): bool => in_array($get('document_type'), self::BULK_DOCUMENT_TYPES, true))
                 ->required(fn (Get $get): bool => in_array($get('document_type'), self::BULK_DOCUMENT_TYPES, true)),
 
-            Select::make('recipient_case_ids')
-                ->label('Select Cases')
-                ->options(fn (): array => self::getNaduOptions())
-                ->multiple()
-                ->searchable()
-                ->live()
-                ->visible(fn (Get $get): bool => $get('document_type') === 'recipient_directory')
-                ->required(fn (Get $get): bool => $get('document_type') === 'recipient_directory')
-                ->afterStateUpdated(function (?array $state, Set $set): void {
-                    $set('recipient_selections', array_keys(self::getRecipientOptions($state ?? [])));
-                }),
-
-            Select::make('recipient_selections')
+            Repeater::make('recipient_rows')
                 ->label('Select Recipients')
-                ->helperText('All named people in the selected cases are included. Remove anyone you do not want.')
-                ->options(fn (Get $get): array => self::getRecipientOptions($get('recipient_case_ids') ?? []))
-                ->multiple()
-                ->searchable()
-                ->visible(fn (Get $get): bool => $get('document_type') === 'recipient_directory' && filled($get('recipient_case_ids')))
-                ->required(fn (Get $get): bool => $get('document_type') === 'recipient_directory' && filled($get('recipient_case_ids'))),
+                ->helperText('Check only the people you want included in the recipient directory.')
+                ->table([
+                    TableColumn::make('Include'),
+                    TableColumn::make('Name'),
+                    TableColumn::make('Role'),
+                    TableColumn::make('Case Number'),
+                    TableColumn::make('Address'),
+                ])
+                ->schema([
+                    Hidden::make('selection'),
+                    Toggle::make('selected')->label('')->default(false),
+                    TextInput::make('name')->readOnly(),
+                    TextInput::make('role')->readOnly(),
+                    TextInput::make('case')->readOnly(),
+                    TextInput::make('address')->readOnly(),
+                ])
+                ->default(fn (): array => self::getRecipientRows())
+                ->addable(false)
+                ->deletable(false)
+                ->reorderable(false)
+                ->visible(fn (Get $get): bool => $get('document_type') === 'recipient_directory')
+                ->required(fn (Get $get): bool => $get('document_type') === 'recipient_directory'),
 
             Select::make('nadu_ids')
                 ->label('Select Records')
@@ -145,50 +158,47 @@ class DocumentForm
             ->all();
     }
 
-    private static function getRecipientOptions(array $naduIds): array
+    /** @return array<int, array{selection: string, selected: bool, name: string, role: string, case: string, address: string}> */
+    private static function getRecipientRows(): array
     {
         $companyId = app(CompanyContext::class)->id();
 
-        if (! $companyId || $naduIds === []) {
+        if (! $companyId) {
             return [];
         }
 
-        $options = [];
+        $rows = [];
 
-        foreach (Nadu::query()
-            ->where('company_id', $companyId)
-            ->whereKey($naduIds)
-            ->orderBy('nadu_ankaya')
-            ->get() as $nadu) {
-            $people = [
+        foreach (Nadu::query()->where('company_id', $companyId)->orderBy('nadu_ankaya')->get() as $nadu) {
+            $personFields = [
                 ['Nayakaru 1', $nadu->nayakaru1_nama, $nadu->nayakaru1_lipinaya1, $nadu->nayakaru1_lipinaya2, $nadu->nayakaru1_lipinaya3],
                 ['Nayakaru 2', $nadu->nayakaru2_nama, $nadu->nayakaru2_lipinaya1, $nadu->nayakaru2_lipinaya2, $nadu->nayakaru2_lipinaya3],
                 ['Aepakaru 1', $nadu->aepakaru1_nama, $nadu->aepakaru1_lipinaya1, $nadu->aepakaru1_lipinaya2, $nadu->aepakaru1_lipinaya3],
                 ['Aepakaru 2', $nadu->aepakaru2_nama, $nadu->aepakaru2_lipinaya1, $nadu->aepakaru2_lipinaya2, $nadu->aepakaru2_lipinaya3],
             ];
 
-            foreach ($people as $index => [$role, $name, $line1, $line2, $line3]) {
+            foreach ($personFields as $index => [$role, $name, $line1, $line2, $line3]) {
                 $name = trim((string) $name);
 
                 if ($name === '') {
                     continue;
                 }
 
-                $address = implode(', ', array_filter(array_map(
-                    fn ($line): string => trim((string) $line),
-                    [$line1, $line2, $line3],
-                )));
-
-                $options["{$nadu->id}:{$index}"] = trim(implode(' — ', array_filter([
-                    $name,
-                    $role,
-                    'Case '.($nadu->nadu_ankaya ?? ''),
-                    $address,
-                ])));
+                $rows[] = [
+                    'selection' => "{$nadu->id}:{$index}",
+                    'selected' => false,
+                    'name' => $name,
+                    'role' => $role,
+                    'case' => (string) ($nadu->nadu_ankaya ?? ''),
+                    'address' => implode(', ', array_filter(array_map(
+                        fn ($line): string => trim((string) $line),
+                        [$line1, $line2, $line3],
+                    ))),
+                ];
             }
         }
 
-        return $options;
+        return $rows;
     }
 
     private static function company(): ?Company
