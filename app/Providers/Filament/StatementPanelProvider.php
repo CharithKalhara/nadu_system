@@ -1,4 +1,4 @@
-<?php
+﻿<?php
 
 namespace App\Providers\Filament;
 
@@ -29,7 +29,7 @@ class StatementPanelProvider extends PanelProvider
             ->domain(config('app.statement_domain'))
             ->path('')
             ->login(StatementOtpLogin::class)
-            ->brandName('Nadu Statement Portal')
+            ->brandName('Nadu Portal')
             ->colors([
                 'primary' => Color::Amber,
             ])
