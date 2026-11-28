@@ -36,13 +36,8 @@ class CompanyResource extends Resource
 
     public static function getEloquentQuery(): Builder
     {
-        $companyId = session('statement_company_id');
-
-        abort_unless($companyId, 403);
-
         return parent::getEloquentQuery()
-            ->where('status', 'typing_statement')
-            ->whereKey($companyId);
+            ->where('status', 'typing_statement');
     }
 
     public static function getPages(): array
