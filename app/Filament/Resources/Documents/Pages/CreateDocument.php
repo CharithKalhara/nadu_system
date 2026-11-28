@@ -3,6 +3,7 @@
 namespace App\Filament\Resources\Documents\Pages;
 
 use App\Support\CompanyContext;
+use App\Models\Company;
 use App\Filament\Resources\Documents\DocumentResource;
 use App\Models\Document;
 use App\Models\Nadu;
@@ -68,7 +69,9 @@ class CreateDocument extends CreateRecord
     {
         $company = app(CompanyContext::class)->resolve(request());
 
-        if ($data['document_type'] === 'sithasi') {
+        if (in_array($data['document_type'], ['sithasi', 'sithasi_and_envelope'], true)) {
+            $this->ensureSithasiCompanyDataIsComplete($company, $data);
+
             $company->update([
                 'wibhaga_dinaya' => $data['wibhaga_dinaya'],
                 'welawa' => $data['welawa'],
@@ -148,6 +151,40 @@ class CreateDocument extends CreateRecord
             ->send();
 
         return $document;
+    }
+
+    private function ensureSithasiCompanyDataIsComplete(Company $company, array $data): void
+    {
+        $requiredSettings = [
+            'company_name' => 'Company name',
+            'nadu_ankaya_format' => 'Nadu number format',
+            'teeraka' => 'Teeraka',
+            'comasaris_id' => 'Commissioner office',
+            'wibhaga_dinaya' => 'විභාග දිනය',
+            'welawa' => 'වේලාව',
+            'wibaga_sthanaya' => 'විභාග ස්ථානය',
+        ];
+
+        $values = array_merge($company->only(array_keys($requiredSettings)), [
+            'comasaris_id' => $company->comasaris?->comasaris_karyalaya_name,
+            'wibhaga_dinaya' => $data['wibhaga_dinaya'] ?? null,
+            'welawa' => $data['welawa'] ?? null,
+            'wibaga_sthanaya' => $data['wibaga_sthanaya'] ?? null,
+        ]);
+
+        $missing = collect($requiredSettings)
+            ->filter(fn (string $label, string $field): bool => blank($values[$field] ?? null))
+            ->values();
+
+        if ($missing->isNotEmpty()) {
+            Notification::make()
+                ->title('Cannot create Sithasi: complete the required company settings.')
+                ->body('Missing values: '.$missing->implode(', '))
+                ->danger()
+                ->send();
+
+            $this->halt();
+        }
     }
 
     protected function getRedirectUrl(): string

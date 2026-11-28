@@ -58,8 +58,8 @@ class DocumentForm
             DatePicker::make('wibhaga_dinaya')
                 ->label('විභාග දිනය')
                 ->default(fn (): ?string => self::company()?->wibhaga_dinaya)
-                ->visible(fn (Get $get): bool => $get('document_type') === 'sithasi')
-                ->required(fn (Get $get): bool => $get('document_type') === 'sithasi'),
+                ->visible(fn (Get $get): bool => in_array($get('document_type'), ['sithasi', 'sithasi_and_envelope'], true))
+                ->required(fn (Get $get): bool => in_array($get('document_type'), ['sithasi', 'sithasi_and_envelope'], true)),
 
             TextInput::make('welawa')
                 ->label('වේලාව (24 පැය)')
@@ -70,13 +70,14 @@ class DocumentForm
 
                     return $time ? substr($time, 0, 5) : null;
                 })
-                ->visible(fn (Get $get): bool => $get('document_type') === 'sithasi')
-                ->required(fn (Get $get): bool => $get('document_type') === 'sithasi'),
+                ->visible(fn (Get $get): bool => in_array($get('document_type'), ['sithasi', 'sithasi_and_envelope'], true))
+                ->required(fn (Get $get): bool => in_array($get('document_type'), ['sithasi', 'sithasi_and_envelope'], true)),
 
             TextInput::make('wibaga_sthanaya')
-                ->label('කාර්යාලය')
+                ->label('විභාග ස්ථානය')
                 ->default(fn (): ?string => self::company()?->wibaga_sthanaya)
-                ->visible(fn (Get $get): bool => $get('document_type') === 'sithasi'),
+                ->visible(fn (Get $get): bool => in_array($get('document_type'), ['sithasi', 'sithasi_and_envelope'], true))
+                ->required(fn (Get $get): bool => in_array($get('document_type'), ['sithasi', 'sithasi_and_envelope'], true)),
 
             Radio::make('scope')
                 ->label('Generate For')
