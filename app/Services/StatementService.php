@@ -7,12 +7,17 @@ use App\Models\Document;
 use App\Models\Nadu;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Str;
 use PhpOffice\PhpWord\TemplateProcessor;
 
 class StatementService
 {
     public function generate(Nadu $case, array $extraValues = []): Document
     {
+        $companyId = app(CompanyContext::class)->id();
+
+        abort_unless($companyId !== null && (int) $case->company_id === $companyId, 404);
+
         $template = new TemplateProcessor(storage_path('app/documents/statement.docx'));
 
         $this->fillTemplate($template, $case, $extraValues);
@@ -23,11 +28,11 @@ class StatementService
             mkdir($directory, 0755, true);
         }
 
-        $fileName = 'statement_'.$case->id.'_'.now()->format('YmdHis').'.docx';
+        $fileName = 'statement_'.$companyId.'_'.$case->id.'_'.Str::uuid().'.docx';
         $template->saveAs($directory.'/'.$fileName);
 
         return Document::create([
-            'company_id' => app(CompanyContext::class)->id(),
+            'company_id' => $companyId,
             'nadu_id' => $case->id,
             'document_type' => 'Statement',
             'file_name' => $fileName,
