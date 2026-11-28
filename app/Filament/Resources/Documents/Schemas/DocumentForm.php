@@ -125,8 +125,8 @@ class DocumentForm
                 ->label('Nadu Number')
                 ->options(fn (): array => self::getNaduOptions())
                 ->searchable()
-                ->visible(fn (Get $get): bool => ! in_array($get('document_type'), self::BULK_DOCUMENT_TYPES, true))
-                ->required(fn (Get $get): bool => ! in_array($get('document_type'), self::BULK_DOCUMENT_TYPES, true)),
+                ->visible(fn (Get $get): bool => $get('document_type') !== 'recipient_directory' && ! in_array($get('document_type'), self::BULK_DOCUMENT_TYPES, true))
+                ->required(fn (Get $get): bool => $get('document_type') !== 'recipient_directory' && ! in_array($get('document_type'), self::BULK_DOCUMENT_TYPES, true)),
         ]);
     }
 
