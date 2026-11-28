@@ -61,12 +61,22 @@ class SithasiService
         $template->setValue('ඇපකරු_1'.$suffix, $case->aepakaru1_nama ?? '');
         $template->setValue('ඇපකරු_2'.$suffix, $case->aepakaru2_nama ?? '');
         $template->setValue('තීරක'.$suffix, $company->teeraka ?? '');
-        $officeName = (string) ($company->comasaris?->comasaris_karyalaya_name ?? '');
+        $officeName = trim((string) ($company->comasaris?->comasaris_karyalaya_name ?? ''));
+        $hearingPlace = trim((string) ($company->wibaga_sthanaya ?? ''));
         $officeSuffix = "\u{0D9A}\u{0DCF}\u{0DBB}\u{0DCA}\u{0DBA}\u{0DCF}\u{0DBD}\u{0DBA}";
         $officeLocativeSuffix = $officeSuffix."\u{0DDA}\u{0DAF}\u{0DD3}";
-        $officeName = preg_replace('/'.preg_quote($officeSuffix, '/').'$/u', $officeLocativeSuffix, trim($officeName)) ?? trim($officeName);
+
+        if (str_ends_with($officeName, $officeSuffix)) {
+            $officeName = trim(substr($officeName, 0, -strlen($officeSuffix)));
+        }
+
         $template->setValue('කොමසාරිස්_කාර්යාලය'.$suffix, $officeName);
-        $template->setValue('විභාග_ස්ථානය'.$suffix, $company->wibaga_sthanaya ?? '');
+
+        if (str_ends_with($hearingPlace, $officeSuffix)) {
+            $hearingPlace = substr($hearingPlace, 0, -strlen($officeSuffix)).$officeLocativeSuffix;
+        }
+
+        $template->setValue('විභාග_ස්ථානය'.$suffix, $hearingPlace);
         $createdDate = now()->format('Y/m/d');
         $template->setValue('අද_දිනය'.$suffix, $createdDate);
         $template->setValue('ada_dinaya'.$suffix, $createdDate);
