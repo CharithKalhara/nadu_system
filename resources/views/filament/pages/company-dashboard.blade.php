@@ -9,7 +9,6 @@
                 <x-filament::button
                     tag="a"
                     :href="$this->getCompanyDataUrl()"
-                    icon="heroicon-o-cog-6-tooth"
                     color="primary"
                 >
                     Company Settings
