@@ -13,6 +13,10 @@ class StatementCompanyContext
 
         abort_unless($company->status === 'typing_statement', 404);
 
+        if (auth()->user()?->role === 'statement_typing') {
+            session(['statement_company_id' => $company->getKey()]);
+        }
+
         return $company;
     }
 }
