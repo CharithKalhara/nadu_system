@@ -13,5 +13,16 @@ class CommissionerOffice extends Model
     protected $fillable = [
         'commissioner_name',
         'commissioner_title',
+        'gazette_number',
+        'gazette_date',
+        'appointed_date',
     ];
+
+    protected function casts(): array
+    {
+        return [
+            'gazette_date' => 'date',
+            'appointed_date' => 'date',
+        ];
+    }
 }

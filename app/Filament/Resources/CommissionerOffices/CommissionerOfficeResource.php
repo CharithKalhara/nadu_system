@@ -8,6 +8,7 @@ use App\Filament\Resources\CommissionerOffices\Pages\ListCommissionerOffices;
 use App\Models\CommissionerOffice;
 use BackedEnum;
 use Filament\Forms\Components\Select;
+use Filament\Forms\Components\DatePicker;
 use Filament\Forms\Components\TextInput;
 use Filament\Resources\Resource;
 use Filament\Schemas\Schema;
@@ -21,7 +22,7 @@ class CommissionerOfficeResource extends Resource
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedBuildingOffice2;
 
-    protected static ?string $navigationLabel = 'Commissioner Offices';
+    protected static ?string $navigationLabel = 'කොමසාරිස් කාර්යාල';
 
     protected static ?string $recordTitleAttribute = 'commissioner_name';
 
@@ -29,24 +30,34 @@ class CommissionerOfficeResource extends Resource
     {
         return $schema->components([
             TextInput::make('commissioner_name')
-                ->label('Commissioner name')
+                ->label('කොමසාරිස් නම')
                 ->required()
                 ->maxLength(255),
             Select::make('commissioner_title')
-                ->label('Title')
+                ->label('ආමන්ත්‍රණය')
                 ->options([
                     "\u{0DB8}\u{0DBA}\u{0DCF}" => "\u{0DB8}\u{0DBA}\u{0DCF}",
                     "\u{0DB8}\u{0DD2}\u{0DBA}" => "\u{0DB8}\u{0DD2}\u{0DBA}",
                 ])
                 ->required(),
+            TextInput::make('gazette_number')
+                ->label('ගැසට් අංකය')
+                ->maxLength(255),
+            DatePicker::make('gazette_date')
+                ->label('දිනය'),
+            DatePicker::make('appointed_date')
+                ->label('තීරක පත් කළ දිනය'),
         ]);
     }
 
     public static function table(Table $table): Table
     {
         return $table->columns([
-            TextColumn::make('commissioner_name')->label('Commissioner name')->searchable()->sortable(),
-            TextColumn::make('commissioner_title')->label('Title')->sortable(),
+            TextColumn::make('commissioner_name')->label('කොමසාරිස් නම')->searchable()->sortable(),
+            TextColumn::make('commissioner_title')->label('ආමන්ත්‍රණය')->sortable(),
+            TextColumn::make('gazette_number')->label('ගැසට් අංකය')->searchable(),
+            TextColumn::make('gazette_date')->label('දිනය')->date(),
+            TextColumn::make('appointed_date')->label('තීරක පත් කළ දිනය')->date(),
             TextColumn::make('created_at')->dateTime()->sortable()->toggleable(isToggledHiddenByDefault: true),
         ])->recordActions([
             \Filament\Actions\EditAction::make(),
