@@ -63,8 +63,8 @@ class SithasiService
         $template->setValue('තීරක'.$suffix, $company->teeraka ?? '');
         $officeName = (string) ($company->comasaris?->comasaris_karyalaya_name ?? '');
         $officeSuffix = "\u{0D9A}\u{0DCF}\u{0DBB}\u{0DCA}\u{0DBA}\u{0DCF}\u{0DBD}\u{0DBA}";
-        $officeName = preg_replace('/\\s*'.preg_quote($officeSuffix, '/').'\\s*$/u', '', trim($officeName)) ?? trim($officeName);
-        $officeName = preg_replace('/\\s*karyalaya\\s*$/i', '', $officeName) ?? $officeName;
+        $officeLocativeSuffix = $officeSuffix."\u{0DDA}\u{0DAF}\u{0DD3}";
+        $officeName = preg_replace('/'.preg_quote($officeSuffix, '/').'$/u', $officeLocativeSuffix, trim($officeName)) ?? trim($officeName);
         $template->setValue('කොමසාරිස්_කාර්යාලය'.$suffix, $officeName);
         $template->setValue('විභාග_ස්ථානය'.$suffix, $company->wibaga_sthanaya ?? '');
         $createdDate = now()->format('Y/m/d');
