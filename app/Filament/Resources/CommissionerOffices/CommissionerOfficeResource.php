@@ -23,8 +23,6 @@ class CommissionerOfficeResource extends Resource
 
     protected static ?string $navigationLabel = 'Commissioner Offices';
 
-    protected static bool $shouldRegisterNavigation = false;
-
     protected static ?string $recordTitleAttribute = 'commissioner_name';
 
     public static function form(Schema $schema): Schema

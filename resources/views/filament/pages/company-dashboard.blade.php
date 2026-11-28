@@ -60,27 +60,6 @@
                     </span>
                 </a>
 
-                <a href="{{ $this->getCommissionerOfficesUrl() }}" class="quick-action-card quick-action-card--commissioners">
-                    <span class="quick-action-card__decoration" aria-hidden="true"></span>
-
-                    <span class="quick-action-card__icon">
-                        <x-filament::icon icon="heroicon-o-building-office-2" />
-                    </span>
-
-                    <span class="quick-action-card__content">
-                        <span class="quick-action-card__topline">
-                            <span>
-                                <span class="quick-action-card__title">Commissioner Offices</span>
-                                <span class="quick-action-card__description">Manage commissioner office records.</span>
-                            </span>
-
-                            <x-filament::icon icon="heroicon-o-arrow-right" class="quick-action-card__arrow" />
-                        </span>
-
-                        <span class="quick-action-card__count">{{ number_format($this->commissionerOfficeCount) }}</span>
-                        <span class="quick-action-card__count-label">Total commissioner offices</span>
-                    </span>
-                </a>
             </div>
         </section>
     </div>
