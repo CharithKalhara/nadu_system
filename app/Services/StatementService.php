@@ -11,11 +11,11 @@ use PhpOffice\PhpWord\TemplateProcessor;
 
 class StatementService
 {
-    public function generate(Nadu $case): Document
+    public function generate(Nadu $case, array $extraValues = []): Document
     {
         $template = new TemplateProcessor(storage_path('app/documents/statement.docx'));
 
-        $this->fillTemplate($template, $case);
+        $this->fillTemplate($template, $case, $extraValues);
 
         $directory = storage_path('app/public/statements');
 
@@ -36,7 +36,7 @@ class StatementService
         ]);
     }
 
-    public function fillTemplate(TemplateProcessor $template, Nadu $case): void
+    public function fillTemplate(TemplateProcessor $template, Nadu $case, array $extraValues = []): void
     {
         $company = app(CompanyContext::class)->company();
         $loanDate = $case->dun_dinaya
@@ -78,6 +78,16 @@ class StatementService
             'මාසිකවාරිකය' => $monthlyInstallment,
             'මාසික_වාරිකය' => $monthlyInstallment,
         ];
+
+        $values['වයස_ණයකරු_1'] = (string) ($extraValues['age'] ?? '');
+        $values['ආගම_ණයකරු_1'] = (string) ($extraValues['religion'] ?? '');
+        $values['ණයකරු_1'] = (string) ($extraValues['borrower_name'] ?? $case->nayakaru1_nama ?? '');
+        $values['ඇපකරු_1'] = (string) ($extraValues['guarantor_1_name'] ?? $case->aepakaru1_nama ?? '');
+        $values['ඇපකරු_2'] = (string) ($extraValues['guarantor_2_name'] ?? $case->aepakaru2_nama ?? '');
+        $values['වයස_ඇපකරු_1'] = (string) ($extraValues['guarantor_1_age'] ?? '');
+        $values['ආගම_ඇපකරු_1'] = (string) ($extraValues['guarantor_1_religion'] ?? '');
+        $values['වයස_ඇපකරු_2'] = (string) ($extraValues['guarantor_2_age'] ?? '');
+        $values['ආගම_ ඇපකරු_2'] = (string) ($extraValues['guarantor_2_religion'] ?? '');
 
         foreach ($values as $placeholder => $value) {
             $template->setValue($placeholder, $value);
