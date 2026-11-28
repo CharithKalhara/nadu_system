@@ -10,6 +10,7 @@ use Filament\Forms\Components\Radio;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\TextInput;
 use Filament\Schemas\Components\Utilities\Get;
+use Filament\Schemas\Components\Utilities\Set;
 use Filament\Schemas\Schema;
 
 class DocumentForm
@@ -91,14 +92,26 @@ class DocumentForm
                 ->visible(fn (Get $get): bool => in_array($get('document_type'), self::BULK_DOCUMENT_TYPES, true))
                 ->required(fn (Get $get): bool => in_array($get('document_type'), self::BULK_DOCUMENT_TYPES, true)),
 
-            Select::make('recipient_selections')
-                ->label('Select Recipients')
-                ->helperText('Choose individual people. Each option shows the person’s case number and address.')
-                ->options(fn (): array => self::getRecipientOptions())
+            Select::make('recipient_case_ids')
+                ->label('Select Cases')
+                ->options(fn (): array => self::getNaduOptions())
                 ->multiple()
                 ->searchable()
+                ->live()
                 ->visible(fn (Get $get): bool => $get('document_type') === 'recipient_directory')
-                ->required(fn (Get $get): bool => $get('document_type') === 'recipient_directory'),
+                ->required(fn (Get $get): bool => $get('document_type') === 'recipient_directory')
+                ->afterStateUpdated(function (?array $state, Set $set): void {
+                    $set('recipient_selections', array_keys(self::getRecipientOptions($state ?? [])));
+                }),
+
+            Select::make('recipient_selections')
+                ->label('Select Recipients')
+                ->helperText('All named people in the selected cases are included. Remove anyone you do not want.')
+                ->options(fn (Get $get): array => self::getRecipientOptions($get('recipient_case_ids') ?? []))
+                ->multiple()
+                ->searchable()
+                ->visible(fn (Get $get): bool => $get('document_type') === 'recipient_directory' && filled($get('recipient_case_ids')))
+                ->required(fn (Get $get): bool => $get('document_type') === 'recipient_directory' && filled($get('recipient_case_ids'))),
 
             Select::make('nadu_ids')
                 ->label('Select Records')
@@ -132,17 +145,21 @@ class DocumentForm
             ->all();
     }
 
-    private static function getRecipientOptions(): array
+    private static function getRecipientOptions(array $naduIds): array
     {
         $companyId = app(CompanyContext::class)->id();
 
-        if (! $companyId) {
+        if (! $companyId || $naduIds === []) {
             return [];
         }
 
         $options = [];
 
-        foreach (Nadu::query()->where('company_id', $companyId)->orderBy('nadu_ankaya')->get() as $nadu) {
+        foreach (Nadu::query()
+            ->where('company_id', $companyId)
+            ->whereKey($naduIds)
+            ->orderBy('nadu_ankaya')
+            ->get() as $nadu) {
             $people = [
                 ['Nayakaru 1', $nadu->nayakaru1_nama, $nadu->nayakaru1_lipinaya1, $nadu->nayakaru1_lipinaya2, $nadu->nayakaru1_lipinaya3],
                 ['Nayakaru 2', $nadu->nayakaru2_nama, $nadu->nayakaru2_lipinaya1, $nadu->nayakaru2_lipinaya2, $nadu->nayakaru2_lipinaya3],
