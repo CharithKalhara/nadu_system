@@ -156,10 +156,10 @@ class CreateDocument extends CreateRecord
     private function ensureSithasiCompanyDataIsComplete(Company $company, array $data): void
     {
         $requiredSettings = [
-            'company_name' => 'Company name',
-            'nadu_ankaya_format' => 'Nadu number format',
-            'teeraka' => 'Teeraka',
-            'comasaris_id' => 'Commissioner office',
+            'company_name' => 'සමාගමේ නම',
+            'nadu_ankaya_format' => 'නඩු අංකයේ ආකෘතිය',
+            'teeraka' => 'තීරක',
+            'comasaris_id' => 'කොමසාරිස් කාර්යාලය',
             'wibhaga_dinaya' => 'විභාග දිනය',
             'welawa' => 'වේලාව',
             'wibaga_sthanaya' => 'විභාග ස්ථානය',
@@ -178,8 +178,8 @@ class CreateDocument extends CreateRecord
 
         if ($missing->isNotEmpty()) {
             Notification::make()
-                ->title('Cannot create Sithasi: complete the required company settings.')
-                ->body('Missing values: '.$missing->implode(', '))
+                ->title('සිථාසි ලේඛනය සෑදිය නොහැක')
+                ->body('සමාගම් සැකසුම්වල පහත අනිවාර්ය තොරතුරු සම්පූර්ණ කරන්න: '.$missing->implode(', '))
                 ->danger()
                 ->send();
 

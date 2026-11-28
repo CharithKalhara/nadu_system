@@ -80,12 +80,15 @@ class CompanyData extends Page
                             ->required()
                             ->maxLength(255),
                         TextInput::make('nadu_ankaya_format')
+                            ->required()
                             ->label('නඩු අංකය ආකෘතිය'),
                         TextInput::make('teeraka')
+                            ->required()
                             ->label('තීරක'),
                         TextInput::make('teeraka_name_with_initials')
                             ->label('තීරක නම (මුලකුරු සමඟ)'),
                         Select::make('comasaris_id')
+                            ->required()
                             ->label('කොමසාරිස් කාර්යාලය')
                             ->options(fn (): array => CommissionerOffice::query()
                                 ->orderBy('comasaris_karyalaya_name')
@@ -93,8 +96,10 @@ class CompanyData extends Page
                                 ->all())
                             ->searchable(),
                         DatePicker::make('wibhaga_dinaya')
+                            ->required()
                             ->label('විභාග දිනය'),
                         TextInput::make('welawa')
+                            ->required()
                             ->label('වේලාව (24 පැය)')
                             ->placeholder('HH:MM')
                             ->rule('date_format:H:i'),
@@ -131,7 +136,7 @@ class CompanyData extends Page
                         TextInput::make('niyojithaya_lipinaya_1')->label('නියෝජිතයා ලිපිනය 1'),
                         TextInput::make('niyojithaya_lipinaya_2')->label('නියෝජිතයා ලිපිනය 2'),
                         TextInput::make('niyojithaya_lipinaya_3')->label('නියෝජිතයා ලිපිනය 3'),
-                        TextInput::make('wibaga_sthanaya')->label('විභාග ස්ථානය'),
+                        TextInput::make('wibaga_sthanaya')->required()->label('විභාග ස්ථානය'),
                     ])
                     ->columns(2)
                     ->columnSpanFull(),
