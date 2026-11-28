@@ -6,6 +6,7 @@ use App\Filament\Statement\Resources\Statements\StatementCaseResource;
 use App\Models\Nadu;
 use App\Services\StatementService;
 use Filament\Actions\Action;
+use Filament\Forms\Components\Select;
 use Filament\Forms\Components\TextInput;
 use Filament\Notifications\Notification;
 use Filament\Resources\Pages\EditRecord;
@@ -35,8 +36,15 @@ class CreateStatement extends EditRecord
                         ->integer()
                         ->minValue(1)
                         ->required(),
-                    TextInput::make('religion')
+                    Select::make('religion')
                         ->label('ආගම')
+                        ->options([
+                            'බෞද්ධ' => 'බෞද්ධ',
+                            'කතෝලික' => 'කතෝලික',
+                            'ඉස්ලාම්' => 'ඉස්ලාම්',
+                            'හින්දු' => 'හින්දු',
+                            'ක්‍රිස්තියානි' => 'ක්‍රිස්තියානි',
+                        ])
                         ->required(),
                 ])
                 ->columns(1),
@@ -51,8 +59,15 @@ class CreateStatement extends EditRecord
                         ->integer()
                         ->minValue(1)
                         ->required(),
-                    TextInput::make('guarantor_1_religion')
+                    Select::make('guarantor_1_religion')
                         ->label('ආගම')
+                        ->options([
+                            'බෞද්ධ' => 'බෞද්ධ',
+                            'කතෝලික' => 'කතෝලික',
+                            'ඉස්ලාම්' => 'ඉස්ලාම්',
+                            'හින්දු' => 'හින්දු',
+                            'ක්‍රිස්තියානි' => 'ක්‍රිස්තියානි',
+                        ])
                         ->required(),
                 ])
                 ->columns(1),
@@ -67,8 +82,15 @@ class CreateStatement extends EditRecord
                         ->integer()
                         ->minValue(1)
                         ->required(),
-                    TextInput::make('guarantor_2_religion')
+                    Select::make('guarantor_2_religion')
                         ->label('ආගම')
+                        ->options([
+                            'බෞද්ධ' => 'බෞද්ධ',
+                            'කතෝලික' => 'කතෝලික',
+                            'ඉස්ලාම්' => 'ඉස්ලාම්',
+                            'හින්දු' => 'හින්දු',
+                            'ක්‍රිස්තියානි' => 'ක්‍රිස්තියානි',
+                        ])
                         ->required(),
                 ])
                 ->columns(1),
