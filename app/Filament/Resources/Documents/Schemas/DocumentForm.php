@@ -105,17 +105,15 @@ class DocumentForm
                 ->label('Select Recipients')
                 ->helperText('Check only the people you want included in the recipient directory.')
                 ->table([
+                    TableColumn::make('Include'),
                     TableColumn::make('Nadu Number'),
                     TableColumn::make('Name'),
-                    TableColumn::make('Address'),
-                    TableColumn::make('Include'),
                 ])
                 ->schema([
                     Hidden::make('selection'),
+                    Checkbox::make('selected')->label('')->default(false),
                     TextInput::make('nadu_number')->readOnly(),
                     TextInput::make('name')->readOnly(),
-                    TextInput::make('address')->readOnly(),
-                    Checkbox::make('selected')->label('')->default(false),
                 ])
                 ->default(fn (): array => self::getRecipientRows())
                 ->addable(false)
@@ -156,7 +154,7 @@ class DocumentForm
             ->all();
     }
 
-    /** @return array<int, array{selection: string, selected: bool, nadu_number: string, name: string, address: string}> */
+    /** @return array<int, array{selection: string, selected: bool, nadu_number: string, name: string}> */
     private static function getRecipientRows(): array
     {
         $companyId = app(CompanyContext::class)->id();
@@ -175,7 +173,7 @@ class DocumentForm
                 ['Aepakaru 2', $nadu->aepakaru2_nama, $nadu->aepakaru2_lipinaya1, $nadu->aepakaru2_lipinaya2, $nadu->aepakaru2_lipinaya3],
             ];
 
-            foreach ($personFields as $index => [, $name, $line1, $line2, $line3]) {
+            foreach ($personFields as $index => [, $name]) {
                 $name = trim((string) $name);
 
                 if ($name === '') {
@@ -187,10 +185,6 @@ class DocumentForm
                     'selected' => false,
                     'nadu_number' => (string) ($nadu->nadu_ankaya ?? ''),
                     'name' => $name,
-                    'address' => implode(', ', array_filter(array_map(
-                        fn ($line): string => trim((string) $line),
-                        [$line1, $line2, $line3],
-                    ))),
                 ];
             }
         }
