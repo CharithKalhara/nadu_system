@@ -22,7 +22,7 @@ class CommissionerOfficeResource extends Resource
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedBuildingOffice2;
 
-    protected static ?string $navigationLabel = 'කොමසාරිස් කාර්යාල';
+    protected static ?string $navigationLabel = 'Commissioner Offices';
 
     protected static ?string $recordTitleAttribute = 'commissioner_name';
 
