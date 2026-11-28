@@ -6,13 +6,13 @@ use App\Models\Nadu;
 use App\Models\Company;
 use App\Support\CompanyContext;
 use Filament\Forms\Components\DatePicker;
+use Filament\Forms\Components\Checkbox;
 use Filament\Forms\Components\Hidden;
 use Filament\Forms\Components\Repeater;
 use Filament\Forms\Components\Repeater\TableColumn;
 use Filament\Forms\Components\Radio;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\TextInput;
-use Filament\Forms\Components\Toggle;
 use Filament\Schemas\Components\Utilities\Get;
 use Filament\Schemas\Components\Utilities\Set;
 use Filament\Schemas\Schema;
@@ -113,7 +113,7 @@ class DocumentForm
                 ])
                 ->schema([
                     Hidden::make('selection'),
-                    Toggle::make('selected')->label('')->default(false),
+                    Checkbox::make('selected')->label('')->default(false),
                     TextInput::make('name')->readOnly(),
                     TextInput::make('role')->readOnly(),
                     TextInput::make('case')->readOnly(),
