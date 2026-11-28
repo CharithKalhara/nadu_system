@@ -32,7 +32,7 @@ class CompaniesTable
                     ->badge()
                     ->color(fn (string $state): string => match ($state) {
                         'typing' => 'warning',
-                        'typing_statement' => 'info',
+                        'typing_statement' => 'primary',
                         default => 'success',
                     })
                     ->sortable(),
