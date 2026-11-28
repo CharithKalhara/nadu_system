@@ -2,6 +2,7 @@
 
 namespace App\Filament\Pages;
 
+use App\Filament\Resources\Documents\DocumentResource;
 use App\Models\CommissionerOffice;
 use App\Models\Company;
 use App\Support\CompanyContext;
@@ -155,5 +156,11 @@ class CompanyData extends Page
             ->title('Company data saved successfully.')
             ->success()
             ->send();
+
+        if (request()->boolean('setup_first_document')) {
+            $this->redirect(DocumentResource::getUrl('create', [
+                'company' => $company->id,
+            ]));
+        }
     }
 }

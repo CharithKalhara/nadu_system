@@ -179,7 +179,7 @@ class CreateDocument extends CreateRecord
         if ($missing->isNotEmpty()) {
             Notification::make()
                 ->title('සිථාසි ලේඛනය සෑදිය නොහැක')
-                ->body('සමාගම් සැකසුම්වල පහත අනිවාර්ය තොරතුරු සම්පූර්ණ කරන්න: '.$missing->implode(', '))
+                ->body('අනිවාර්ය තොරතුරු සම්පූර්ණ කරන්න: '.$missing->implode(', '))
                 ->danger()
                 ->send();
 

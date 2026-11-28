@@ -4,7 +4,7 @@
 
         <div class="company-data-form__actions flex justify-end" style="padding-top: 1.5rem;">
             <x-filament::button type="submit">
-                Save company data
+                {{ request()->boolean('setup_first_document') ? 'Next' : 'Save company data' }}
             </x-filament::button>
         </div>
     </form>

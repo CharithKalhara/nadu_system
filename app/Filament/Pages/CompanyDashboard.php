@@ -61,6 +61,13 @@ class CompanyDashboard extends Page
 
     public function getDocumentsUrl(): string
     {
+        if ($this->documentCount === 0) {
+            return CompanyData::getUrl([
+                'company' => $this->company->id,
+                'setup_first_document' => true,
+            ]);
+        }
+
         return route('filament.admin.resources.documents.index', [
             'company' => $this->company->id,
         ]);
