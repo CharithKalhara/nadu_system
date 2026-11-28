@@ -64,6 +64,7 @@ class DocumentForm
                     if ($state !== 'recipient_directory') {
                         $set('recipient_case_ids', []);
                         $set('recipient_rows', []);
+                        $set('select_all_recipients', false);
                     }
                 })
                 ->required(),
@@ -113,32 +114,57 @@ class DocumentForm
                         ->live()
                         ->afterStateUpdated(function (?array $state, Set $set): void {
                             $set('recipient_rows', self::getRecipientRows($state ?? []));
+                            $set('select_all_recipients', false);
                         })
                         ->visible(fn (Get $get): bool => $get('document_type') === 'recipient_directory')
                         ->required(fn (Get $get): bool => $get('document_type') === 'recipient_directory'),
 
-                    Repeater::make('recipient_rows')
-                        ->label('Select Recipients')
-                        ->helperText('Check only the people you want included in the recipient directory.')
-                        ->table([
-                            TableColumn::make('Include'),
-                            TableColumn::make('Nadu Number')->width('100px'),
-                            TableColumn::make('Name'),
-                        ])
+                    Grid::make(1)
                         ->schema([
-                            Hidden::make('selection'),
-                            Checkbox::make('selected')->label('')->default(false),
-                            TextInput::make('nadu_number')
-                                ->readOnly()
-                                ->extraInputAttributes(['style' => 'width: 8ch; min-width: 0']),
-                            TextInput::make('name')->readOnly(),
+                            Checkbox::make('select_all_recipients')
+                                ->label('Select all recipients')
+                                ->default(false)
+                                ->live()
+                                ->afterStateUpdated(function ($state, Get $get, Set $set): void {
+                                    $rows = $get('recipient_rows') ?? [];
+
+                                    foreach ($rows as &$row) {
+                                        $row['selected'] = (bool) $state;
+                                    }
+
+                                    $set('recipient_rows', $rows);
+                                })
+                                ->visible(fn (Get $get): bool => $get('document_type') === 'recipient_directory' && filled($get('recipient_case_ids'))),
+
+                            Repeater::make('recipient_rows')
+                                ->label('Select Recipients')
+                                ->helperText('Check only the people you want included in the recipient directory.')
+                                ->table([
+                                    TableColumn::make('Include'),
+                                    TableColumn::make('Nadu Number')->width('100px'),
+                                    TableColumn::make('Name'),
+                                ])
+                                ->schema([
+                                    Hidden::make('selection'),
+                                    Checkbox::make('selected')->label('')->default(false),
+                                    TextInput::make('nadu_number')
+                                        ->readOnly()
+                                        ->extraInputAttributes(['style' => 'width: 8ch; min-width: 0']),
+                                    TextInput::make('name')->readOnly(),
+                                ])
+                                ->default([])
+                                ->addable(false)
+                                ->deletable(false)
+                                ->reorderable(false)
+                                ->afterStateUpdated(function (?array $state, Set $set): void {
+                                    $allSelected = filled($state)
+                                        && collect($state)->every(fn (array $row): bool => (bool) ($row['selected'] ?? false));
+
+                                    $set('select_all_recipients', $allSelected);
+                                })
+                                ->visible(fn (Get $get): bool => $get('document_type') === 'recipient_directory' && filled($get('recipient_case_ids')))
+                                ->required(fn (Get $get): bool => $get('document_type') === 'recipient_directory' && filled($get('recipient_case_ids'))),
                         ])
-                        ->default([])
-                        ->addable(false)
-                        ->deletable(false)
-                        ->reorderable(false)
-                        ->visible(fn (Get $get): bool => $get('document_type') === 'recipient_directory' && filled($get('recipient_case_ids')))
-                        ->required(fn (Get $get): bool => $get('document_type') === 'recipient_directory' && filled($get('recipient_case_ids')))
                         ->columnSpan(2),
                 ])
                 ->columnSpanFull(),
