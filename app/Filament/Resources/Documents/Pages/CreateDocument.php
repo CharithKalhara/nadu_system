@@ -24,6 +24,7 @@ use App\Services\CoverPageService;
 use App\Services\EnvelopeService;
 use App\Services\HethupataService;
 use App\Services\MulKola2Service;
+use App\Services\RecipientDirectoryService;
 use App\Services\MudrithaPradanayaService;
 use App\Services\MudrithaPradanayaSecondPageService;
 use App\Services\SithasiService;
@@ -77,6 +78,21 @@ class CreateDocument extends CreateRecord
                 'welawa' => $data['welawa'],
                 'wibaga_sthanaya' => $data['wibaga_sthanaya'],
             ]);
+        }
+
+        if ($data['document_type'] === 'recipient_directory') {
+            $naduIds = $data['scope'] === 'all'
+                ? Nadu::query()->where('company_id', $company->id)->pluck('id')->all()
+                : $data['nadu_ids'];
+
+            $document = app(RecipientDirectoryService::class)->createDocumentForNaduIds($naduIds);
+
+            Notification::make()
+                ->title("Recipient directory generated for {$document->bulk_record_count} recipient(s).")
+                ->success()
+                ->send();
+
+            return $document;
         }
 
         if (in_array($data['document_type'], ['sithasi', 'statement', 'cover_page', 'envelope', 'thinduwa_yawima', 'thinduwa_written', 'thirakawara_journal', 'mudritha_pradanaya', 'mudritha_pradanaya_second_page', 'wibaga_dinaya_1', 'wibaga_dinaya_2', 'mul_kola_2', 'hethupata'], true)) {

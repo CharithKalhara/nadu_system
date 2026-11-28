@@ -4,6 +4,8 @@ namespace App\Services;
 
 use App\Support\CompanyContext;
 use App\Models\Nadu;
+use App\Models\Document;
+use Illuminate\Support\Facades\Auth;
 use DOMDocument;
 use DOMElement;
 use DOMXPath;
@@ -15,11 +17,29 @@ use ZipArchive;
 
 class RecipientDirectoryService
 {
+    public function createDocumentForNaduIds(array $naduIds): Document
+    {
+        $generated = $this->generateForNaduIds($naduIds);
+
+        $document = Document::create([
+            'company_id' => app(CompanyContext::class)->id(),
+            'nadu_id' => $generated['firstNaduId'],
+            'document_type' => 'Recipient Directory',
+            'file_name' => $generated['fileName'],
+            'file_path' => 'public/directories/'.$generated['fileName'],
+            'generated_by' => Auth::id(),
+        ]);
+
+        $document->setAttribute('bulk_record_count', $generated['recipientCount']);
+
+        return $document;
+    }
+
     /**
      * Generate a recipient directory for the selected Nadu record IDs.
      *
      * @param  array<int, int|string>  $naduIds
-     * @return array{path: string, fileName: string, recipientCount: int}
+     * @return array{path: string, fileName: string, recipientCount: int, firstNaduId: int}
      */
     public function generateForNaduIds(array $naduIds): array
     {
@@ -39,6 +59,16 @@ class RecipientDirectoryService
 
         if ($recipients === []) {
             throw new RuntimeException('The selected Nadu records do not contain any recipients with a name.');
+        }
+
+        $firstNaduId = Nadu::query()
+            ->where('company_id', app(CompanyContext::class)->id())
+            ->whereKey($naduIds)
+            ->orderBy('id')
+            ->value('id');
+
+        if ($firstNaduId === null) {
+            throw new RuntimeException('No Nadu records were found for the current company.');
         }
 
         $template = new TemplateProcessor($templatePath);
@@ -67,6 +97,7 @@ class RecipientDirectoryService
             'path' => $path,
             'fileName' => $fileName,
             'recipientCount' => count($recipients),
+            'firstNaduId' => (int) $firstNaduId,
         ];
     }
 

@@ -28,6 +28,7 @@ class DocumentForm
         'wibaga_dinaya_2',
         'mul_kola_2',
         'hethupata',
+        'recipient_directory',
     ];
 
     public static function configure(Schema $schema): Schema
@@ -49,6 +50,7 @@ class DocumentForm
                     'wibaga_dinaya_2' => '2 Wibaga Dinaya',
                     'mul_kola_2' => 'Mul Kola 2',
                     'hethupata' => 'Hethupata',
+                    'recipient_directory' => 'Recipient Directory',
                     'sithasi_and_envelope' => 'Sithasi and Envelope',
                 ])
                 ->default('sithasi')
