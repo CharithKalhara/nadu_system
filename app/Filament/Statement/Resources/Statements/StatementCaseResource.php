@@ -3,6 +3,7 @@
 namespace App\Filament\Statement\Resources\Statements;
 
 use App\Filament\Statement\Resources\Statements\Pages\ListStatementCases;
+use App\Filament\Statement\Resources\Statements\Pages\CreateStatement;
 use App\Filament\Statement\Resources\Statements\Tables\StatementCasesTable;
 use App\Models\Nadu;
 use App\Support\CompanyContext;
@@ -76,6 +77,7 @@ class StatementCaseResource extends Resource
     {
         return [
             'index' => ListStatementCases::route('/'),
+            'createStatement' => CreateStatement::route('/{record}/create-statement'),
         ];
     }
 }
