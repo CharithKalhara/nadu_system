@@ -23,7 +23,12 @@ class EditCompany extends EditRecord
 
     protected function mutateFormDataBeforeSave(array $data): array
     {
-        if (($data['status'] ?? null) === 'typing_statement' && blank($this->record->statement_otp)) {
+        $wasStatementEnabled = $this->record->status === 'typing_statement';
+        $willStatementBeEnabled = ($data['status'] ?? null) === 'typing_statement';
+
+        if (! $willStatementBeEnabled) {
+            $data['statement_otp'] = null;
+        } elseif (! $wasStatementEnabled || blank($this->record->statement_otp)) {
             $data['statement_otp'] = app(StatementOtpService::class)->generateUnique();
         }
 
