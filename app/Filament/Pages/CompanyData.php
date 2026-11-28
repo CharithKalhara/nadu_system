@@ -71,7 +71,13 @@ class CompanyData extends Page
         }
 
         $this->company = app(CompanyContext::class)->resolve(request());
-        $this->getSchema('form')->fill($this->company->only(self::COMPANY_DATA_FIELDS));
+        $companyData = $this->company->only(self::COMPANY_DATA_FIELDS);
+
+        if (! blank($companyData['welawa'] ?? null)) {
+            $companyData['welawa'] = substr((string) $companyData['welawa'], 0, 5);
+        }
+
+        $this->getSchema('form')->fill($companyData);
     }
 
     public function form(Schema $schema): Schema
