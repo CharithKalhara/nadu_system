@@ -97,7 +97,7 @@ class CreateStatement extends EditRecord
                         ->required(),
                 ])
                 ->columns(1),
-            Section::make('ප්‍රකාශන මුදල්')
+            Section::make('මුදල්')
                 ->schema([
                     TextInput::make('total')
                         ->label('එකතුව')
