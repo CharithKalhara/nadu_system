@@ -37,6 +37,7 @@ class StatementCasesTable
                     ->url(fn ($record): string => StatementCaseResource::getUrl('createStatement', [
                         'record' => $record->getKey(),
                     ])),
-            ]);
+            ])
+            ->paginated(false);
     }
 }
