@@ -10,6 +10,7 @@
                     tag="a"
                     :href="$this->getCompanyDataUrl()"
                     color="primary"
+                    outlined
                 >
                     Company Settings
                 </x-filament::button>
