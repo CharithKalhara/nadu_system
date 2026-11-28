@@ -76,8 +76,6 @@ class DocumentForm
             TextInput::make('wibaga_sthanaya')
                 ->label('කාර්යාලය')
                 ->default(fn (): ?string => self::company()?->wibaga_sthanaya)
-                ->disabled()
-                ->dehydrated(false)
                 ->visible(fn (Get $get): bool => $get('document_type') === 'sithasi')
                 ->helperText('මෙම ස්ථානය සමාගම් සැකසුම්වලින් ලබා ගනී.'),
 
