@@ -76,8 +76,7 @@ class DocumentForm
             TextInput::make('wibaga_sthanaya')
                 ->label('කාර්යාලය')
                 ->default(fn (): ?string => self::company()?->wibaga_sthanaya)
-                ->visible(fn (Get $get): bool => $get('document_type') === 'sithasi')
-                ->helperText('මෙම ස්ථානය සමාගම් සැකසුම්වලින් ලබා ගනී.'),
+                ->visible(fn (Get $get): bool => $get('document_type') === 'sithasi'),
 
             Radio::make('scope')
                 ->label('Generate For')
