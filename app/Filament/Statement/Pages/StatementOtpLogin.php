@@ -63,6 +63,7 @@ class StatementOtpLogin extends Login
 
         Filament::auth()->login($user);
         session()->regenerate();
+        session(['statement_company_id' => $company->getKey()]);
 
         return app(LoginResponse::class);
     }

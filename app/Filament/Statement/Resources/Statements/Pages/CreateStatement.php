@@ -12,6 +12,7 @@ use Filament\Notifications\Notification;
 use Filament\Resources\Pages\EditRecord;
 use Filament\Schemas\Components\Section;
 use Filament\Schemas\Schema;
+use Illuminate\Support\Js;
 
 class CreateStatement extends EditRecord
 {
@@ -155,6 +156,14 @@ class CreateStatement extends EditRecord
             ->success()
             ->send();
 
-        $this->redirect($downloadUrl, navigate: false);
+        $downloadUrlJs = Js::from($downloadUrl)->toHtml();
+
+        $this->js(<<<JS
+            const downloadFrame = document.createElement('iframe');
+            downloadFrame.hidden = true;
+            downloadFrame.src = {$downloadUrlJs};
+            document.body.appendChild(downloadFrame);
+            setTimeout(() => downloadFrame.remove(), 60000);
+        JS);
     }
 }
