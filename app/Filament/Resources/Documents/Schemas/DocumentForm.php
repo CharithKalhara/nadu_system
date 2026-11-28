@@ -4,7 +4,6 @@ namespace App\Filament\Resources\Documents\Schemas;
 
 use App\Models\Nadu;
 use App\Models\Company;
-use App\Models\CommissionerOffice;
 use App\Support\CompanyContext;
 use Filament\Forms\Components\DatePicker;
 use Filament\Forms\Components\Radio;
@@ -74,16 +73,13 @@ class DocumentForm
                 ->visible(fn (Get $get): bool => $get('document_type') === 'sithasi')
                 ->required(fn (Get $get): bool => $get('document_type') === 'sithasi'),
 
-            Select::make('comasaris_id')
+            TextInput::make('wibaga_sthanaya')
                 ->label('කාර්යාලය')
-                ->options(fn (): array => CommissionerOffice::query()
-                    ->orderBy('comasaris_karyalaya_name')
-                    ->pluck('comasaris_karyalaya_name', 'id')
-                    ->all())
-                ->searchable()
-                ->default(fn (): ?int => self::company()?->comasaris_id)
+                ->default(fn (): ?string => self::company()?->wibaga_sthanaya)
+                ->disabled()
+                ->dehydrated(false)
                 ->visible(fn (Get $get): bool => $get('document_type') === 'sithasi')
-                ->required(fn (Get $get): bool => $get('document_type') === 'sithasi'),
+                ->helperText('මෙම ස්ථානය සමාගම් සැකසුම්වලින් ලබා ගනී.'),
 
             Radio::make('scope')
                 ->label('Generate For')
