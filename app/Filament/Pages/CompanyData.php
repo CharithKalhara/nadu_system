@@ -19,7 +19,6 @@ use BackedEnum;
 class CompanyData extends Page
 {
     private const COMPANY_DATA_FIELDS = [
-        'company_name',
         'nadu_ankaya_format',
         'teeraka',
         'teeraka_name_with_initials',
@@ -86,10 +85,6 @@ class CompanyData extends Page
             ->components([
                 Section::make('මූලික තොරතුරු')
                     ->schema([
-                        TextInput::make('company_name')
-                            ->label('සමාගමේ නම')
-                            ->required()
-                            ->maxLength(255),
                         TextInput::make('nadu_ankaya_format')
                             ->required()
                             ->label('නඩු අංකය ආකෘතිය'),
