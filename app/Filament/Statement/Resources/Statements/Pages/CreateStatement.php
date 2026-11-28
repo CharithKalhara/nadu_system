@@ -75,7 +75,7 @@ class CreateStatement extends EditRecord
                 ])
                 ->columns(1)
                 ->columnSpanFull(),
-            Section::make('Statement amounts')
+            Section::make('ප්‍රකාශන මුදල්')
                 ->schema([
                     TextInput::make('total')
                         ->label('එකතුව')
