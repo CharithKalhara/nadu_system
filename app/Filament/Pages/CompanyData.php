@@ -84,7 +84,7 @@ class CompanyData extends Page
     {
         return $schema
             ->components([
-                Section::make('සමාගමේ තොරතුරු')
+                Section::make('මූලික තොරතුරු')
                     ->schema([
                         TextInput::make('company_name')
                             ->label('සමාගමේ නම')
@@ -114,6 +114,7 @@ class CompanyData extends Page
                             ->label('වේලාව (24 පැය)')
                             ->placeholder('HH:MM')
                             ->rule('date_format:H:i'),
+                        TextInput::make('wibaga_sthanaya')->required()->label('විභාග ස්ථානය'),
                     ])
                     ->columns(2)
                     ->columnSpanFull(),
@@ -147,7 +148,6 @@ class CompanyData extends Page
                         TextInput::make('niyojithaya_lipinaya_1')->label('නියෝජිතයා ලිපිනය 1'),
                         TextInput::make('niyojithaya_lipinaya_2')->label('නියෝජිතයා ලිපිනය 2'),
                         TextInput::make('niyojithaya_lipinaya_3')->label('නියෝජිතයා ලිපිනය 3'),
-                        TextInput::make('wibaga_sthanaya')->required()->label('විභාග ස්ථානය'),
                     ])
                     ->columns(2)
                     ->columnSpanFull(),
