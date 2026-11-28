@@ -74,7 +74,7 @@ class DocumentForm
                 ->required(fn (Get $get): bool => $get('document_type') === 'sithasi'),
 
             TextInput::make('wibaga_sthanaya')
-                ->label('විභාග ස්ථානය')
+                ->label('කාර්යාලය')
                 ->default(fn (): ?string => self::company()?->wibaga_sthanaya)
                 ->visible(fn (Get $get): bool => $get('document_type') === 'sithasi')
                 ->required(fn (Get $get): bool => $get('document_type') === 'sithasi'),
