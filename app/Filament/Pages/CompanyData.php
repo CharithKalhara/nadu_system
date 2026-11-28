@@ -58,8 +58,12 @@ class CompanyData extends Page
 
     public ?array $data = [];
 
+    public bool $setupFirstDocument = false;
+
     public function mount(): void
     {
+        $this->setupFirstDocument = request()->boolean('setup_first_document');
+
         if (! request()->query('company', app(CompanyContext::class)->id())) {
             $this->redirectRoute('filament.admin.resources.companies.index');
 
@@ -157,7 +161,7 @@ class CompanyData extends Page
             ->success()
             ->send();
 
-        if (request()->boolean('setup_first_document')) {
+        if ($this->setupFirstDocument) {
             $this->redirect(DocumentResource::getUrl('create', [
                 'company' => $company->id,
             ]));
