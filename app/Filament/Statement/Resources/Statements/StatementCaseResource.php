@@ -5,6 +5,7 @@ namespace App\Filament\Statement\Resources\Statements;
 use App\Filament\Statement\Resources\Statements\Pages\ListStatementCases;
 use App\Filament\Statement\Resources\Statements\Tables\StatementCasesTable;
 use App\Models\Nadu;
+use App\Support\CompanyContext;
 use App\Support\StatementCompanyContext;
 use BackedEnum;
 use Filament\Panel;
@@ -13,6 +14,7 @@ use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Model;
 
 class StatementCaseResource extends Resource
 {
@@ -46,6 +48,28 @@ class StatementCaseResource extends Resource
     public static function getRoutePrefix(Panel $panel): string
     {
         return 'companies/{company}/statements';
+    }
+
+    public static function getUrl(
+        ?string $name = null,
+        array $parameters = [],
+        bool $isAbsolute = true,
+        ?string $panel = null,
+        ?Model $tenant = null,
+        bool $shouldGuessMissingParameters = false,
+        ?string $configuration = null,
+    ): string {
+        $parameters['company'] ??= app(CompanyContext::class)->id();
+
+        return parent::getUrl(
+            $name,
+            $parameters,
+            $isAbsolute,
+            $panel,
+            $tenant,
+            $shouldGuessMissingParameters,
+            $configuration,
+        );
     }
 
     public static function getPages(): array
