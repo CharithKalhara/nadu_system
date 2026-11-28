@@ -105,9 +105,9 @@ class DocumentForm
                 ->label('Select Recipients')
                 ->helperText('Check only the people you want included in the recipient directory.')
                 ->table([
-                    TableColumn::make('Include')->width('100px'),
-                    TableColumn::make('Nadu Number')->width('180px'),
-                    TableColumn::make('Name')->width('65%'),
+                    TableColumn::make('Include'),
+                    TableColumn::make('Nadu Number'),
+                    TableColumn::make('Name'),
                 ])
                 ->schema([
                     Hidden::make('selection'),
@@ -119,7 +119,6 @@ class DocumentForm
                 ->addable(false)
                 ->deletable(false)
                 ->reorderable(false)
-                ->columnSpanFull()
                 ->visible(fn (Get $get): bool => $get('document_type') === 'recipient_directory')
                 ->required(fn (Get $get): bool => $get('document_type') === 'recipient_directory'),
 
