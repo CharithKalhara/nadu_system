@@ -114,7 +114,7 @@ class DocumentForm
                     Checkbox::make('selected')->label('')->default(false),
                     TextInput::make('nadu_number')
                         ->readOnly()
-                        ->extraInputAttributes(['style' => 'width: 5ch; min-width: 0']),
+                        ->extraInputAttributes(['style' => 'width: 8ch; min-width: 0']),
                     TextInput::make('name')->readOnly(),
                 ])
                 ->default(fn (): array => self::getRecipientRows())
