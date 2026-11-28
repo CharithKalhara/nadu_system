@@ -9,7 +9,7 @@ return new class extends Migration
     public function up(): void
     {
         Schema::table('companies', function (Blueprint $table): void {
-            $table->string('statement_otp', 8)->nullable()->unique()->after('status');
+            $table->string('statement_otp', 6)->nullable()->unique()->after('status');
         });
     }
 

@@ -22,7 +22,7 @@ class StatementOtpLogin extends Login
                 TextInput::make('otp')
                     ->label('Statement Portal OTP')
                     ->required()
-                    ->length(8)
+                    ->length(6)
                     ->numeric()
                     ->autocomplete('one-time-code'),
             ]);
