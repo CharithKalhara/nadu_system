@@ -13,6 +13,7 @@ use Filament\Forms\Components\Repeater\TableColumn;
 use Filament\Forms\Components\Radio;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\TextInput;
+use Filament\Schemas\Components\Grid;
 use Filament\Schemas\Components\Utilities\Get;
 use Filament\Schemas\Components\Utilities\Set;
 use Filament\Schemas\Schema;
@@ -60,8 +61,9 @@ class DocumentForm
                 ->default('sithasi')
                 ->live()
                 ->afterStateUpdated(function ($state, Set $set): void {
-                    if ($state === 'recipient_directory') {
-                        $set('recipient_rows', self::getRecipientRows());
+                    if ($state !== 'recipient_directory') {
+                        $set('recipient_case_ids', []);
+                        $set('recipient_rows', []);
                     }
                 })
                 ->required(),
@@ -101,28 +103,45 @@ class DocumentForm
                 ->visible(fn (Get $get): bool => in_array($get('document_type'), self::BULK_DOCUMENT_TYPES, true))
                 ->required(fn (Get $get): bool => in_array($get('document_type'), self::BULK_DOCUMENT_TYPES, true)),
 
-            Repeater::make('recipient_rows')
-                ->label('Select Recipients')
-                ->helperText('Check only the people you want included in the recipient directory.')
-                ->table([
-                    TableColumn::make('Include'),
-                    TableColumn::make('Nadu Number')->width('100px'),
-                    TableColumn::make('Name'),
-                ])
+            Grid::make(3)
                 ->schema([
-                    Hidden::make('selection'),
-                    Checkbox::make('selected')->label('')->default(false),
-                    TextInput::make('nadu_number')
-                        ->readOnly()
-                        ->extraInputAttributes(['style' => 'width: 8ch; min-width: 0']),
-                    TextInput::make('name')->readOnly(),
+                    Select::make('recipient_case_ids')
+                        ->label('Select Cases')
+                        ->options(fn (): array => self::getNaduOptions())
+                        ->multiple()
+                        ->searchable()
+                        ->live()
+                        ->afterStateUpdated(function (?array $state, Set $set): void {
+                            $set('recipient_rows', self::getRecipientRows($state ?? []));
+                        })
+                        ->visible(fn (Get $get): bool => $get('document_type') === 'recipient_directory')
+                        ->required(fn (Get $get): bool => $get('document_type') === 'recipient_directory'),
+
+                    Repeater::make('recipient_rows')
+                        ->label('Select Recipients')
+                        ->helperText('Check only the people you want included in the recipient directory.')
+                        ->table([
+                            TableColumn::make('Include'),
+                            TableColumn::make('Nadu Number')->width('100px'),
+                            TableColumn::make('Name'),
+                        ])
+                        ->schema([
+                            Hidden::make('selection'),
+                            Checkbox::make('selected')->label('')->default(false),
+                            TextInput::make('nadu_number')
+                                ->readOnly()
+                                ->extraInputAttributes(['style' => 'width: 8ch; min-width: 0']),
+                            TextInput::make('name')->readOnly(),
+                        ])
+                        ->default([])
+                        ->addable(false)
+                        ->deletable(false)
+                        ->reorderable(false)
+                        ->visible(fn (Get $get): bool => $get('document_type') === 'recipient_directory' && filled($get('recipient_case_ids')))
+                        ->required(fn (Get $get): bool => $get('document_type') === 'recipient_directory' && filled($get('recipient_case_ids')))
+                        ->columnSpan(2),
                 ])
-                ->default(fn (): array => self::getRecipientRows())
-                ->addable(false)
-                ->deletable(false)
-                ->reorderable(false)
-                ->visible(fn (Get $get): bool => $get('document_type') === 'recipient_directory')
-                ->required(fn (Get $get): bool => $get('document_type') === 'recipient_directory'),
+                ->columnSpanFull(),
 
             Select::make('nadu_ids')
                 ->label('Select Records')
@@ -156,18 +175,24 @@ class DocumentForm
             ->all();
     }
 
-    /** @return array<int, array{selection: string, selected: bool, nadu_number: string, name: string}> */
-    private static function getRecipientRows(): array
+    /** @param array<int, int|string> $naduIds
+     *  @return array<int, array{selection: string, selected: bool, nadu_number: string, name: string}>
+     */
+    private static function getRecipientRows(array $naduIds): array
     {
         $companyId = app(CompanyContext::class)->id();
 
-        if (! $companyId) {
+        if (! $companyId || $naduIds === []) {
             return [];
         }
 
         $rows = [];
 
-        foreach (Nadu::query()->where('company_id', $companyId)->orderBy('nadu_ankaya')->get() as $nadu) {
+        foreach (Nadu::query()
+            ->where('company_id', $companyId)
+            ->whereKey($naduIds)
+            ->orderBy('nadu_ankaya')
+            ->get() as $nadu) {
             $personFields = [
                 ['Nayakaru 1', $nadu->nayakaru1_nama, $nadu->nayakaru1_lipinaya1, $nadu->nayakaru1_lipinaya2, $nadu->nayakaru1_lipinaya3],
                 ['Nayakaru 2', $nadu->nayakaru2_nama, $nadu->nayakaru2_lipinaya1, $nadu->nayakaru2_lipinaya2, $nadu->nayakaru2_lipinaya3],

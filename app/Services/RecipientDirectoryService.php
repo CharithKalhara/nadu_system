@@ -22,10 +22,13 @@ class RecipientDirectoryService
         return $this->createDocument($this->generateForNaduIds($naduIds));
     }
 
-    /** @param array<int, string> $recipientSelections */
-    public function createDocumentForRecipientSelections(array $recipientSelections): Document
+    /**
+     * @param array<int, string> $recipientSelections
+     * @param array<int, int|string> $naduIds
+     */
+    public function createDocumentForRecipientSelections(array $recipientSelections, array $naduIds): Document
     {
-        return $this->createDocument($this->generateForRecipientSelections($recipientSelections));
+        return $this->createDocument($this->generateForRecipientSelections($recipientSelections, $naduIds));
     }
 
     /** @param array{path: string, fileName: string, recipientCount: int, firstNaduId: int} $generated */
@@ -81,9 +84,10 @@ class RecipientDirectoryService
 
     /**
      * @param array<int, string> $recipientSelections Values use the format "naduId:personIndex".
+     * @param array<int, int|string> $naduIds Cases selected in the document form.
      * @return array{path: string, fileName: string, recipientCount: int, firstNaduId: int}
      */
-    public function generateForRecipientSelections(array $recipientSelections): array
+    public function generateForRecipientSelections(array $recipientSelections, array $naduIds): array
     {
         $selections = collect($recipientSelections)
             ->map(fn ($selection): ?array => preg_match('/^(\d+):([0-3])$/', (string) $selection, $matches)
@@ -93,13 +97,16 @@ class RecipientDirectoryService
             ->unique(fn (array $selection): string => $selection['nadu_id'].':'.$selection['person_index'])
             ->values();
 
-        if ($selections->isEmpty()) {
+        $naduIds = array_values(array_unique(array_filter($naduIds)));
+
+        if ($selections->isEmpty() || $naduIds === []) {
             throw new InvalidArgumentException('Select at least one recipient.');
         }
 
         $nadus = Nadu::query()
             ->where('company_id', app(CompanyContext::class)->id())
             ->whereKey($selections->pluck('nadu_id')->unique())
+            ->whereKey($naduIds)
             ->get()
             ->keyBy('id');
         $recipients = [];

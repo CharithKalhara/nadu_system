@@ -87,7 +87,10 @@ class CreateDocument extends CreateRecord
                 ->all();
 
             $document = app(RecipientDirectoryService::class)
-                ->createDocumentForRecipientSelections($recipientSelections);
+                ->createDocumentForRecipientSelections(
+                    $recipientSelections,
+                    $data['recipient_case_ids'] ?? [],
+                );
 
             Notification::make()
                 ->title("Recipient directory generated for {$document->bulk_record_count} recipient(s).")
