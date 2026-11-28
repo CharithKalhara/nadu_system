@@ -66,4 +66,11 @@ class CompanyDashboard extends Page
         ]);
     }
 
+    public function getCompanyDataUrl(): string
+    {
+        return CompanyData::getUrl([
+            'company' => $this->company->id,
+        ]);
+    }
+
 }

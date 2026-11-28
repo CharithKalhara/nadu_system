@@ -60,6 +60,27 @@
                     </span>
                 </a>
 
+                <a href="{{ $this->getCompanyDataUrl() }}" class="quick-action-card quick-action-card--company-data">
+                    <span class="quick-action-card__decoration" aria-hidden="true"></span>
+
+                    <span class="quick-action-card__icon">
+                        <x-filament::icon icon="heroicon-o-building-office-2" />
+                    </span>
+
+                    <span class="quick-action-card__content">
+                        <span class="quick-action-card__topline">
+                            <span>
+                                <span class="quick-action-card__title">Company Data</span>
+                                <span class="quick-action-card__description">View and edit all settings used to generate company documents.</span>
+                            </span>
+
+                            <x-filament::icon icon="heroicon-o-arrow-right" class="quick-action-card__arrow" />
+                        </span>
+
+                        <span class="quick-action-card__count-label quick-action-card__company-link">Manage company settings</span>
+                    </span>
+                </a>
+
             </div>
         </section>
     </div>

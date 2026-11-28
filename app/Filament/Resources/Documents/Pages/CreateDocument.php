@@ -4,7 +4,6 @@ namespace App\Filament\Resources\Documents\Pages;
 
 use App\Support\CompanyContext;
 use App\Filament\Resources\Documents\DocumentResource;
-use App\Models\Company;
 use App\Models\Document;
 use App\Models\Nadu;
 use App\Services\BulkCoverPageService;
@@ -35,7 +34,6 @@ use App\Services\WibagaDinaya1Service;
 use App\Services\WibagaDinaya2Service;
 use Filament\Notifications\Notification;
 use Filament\Resources\Pages\CreateRecord;
-use Illuminate\Support\Arr;
 use Illuminate\Support\Js;
 
 class CreateDocument extends CreateRecord
@@ -69,59 +67,6 @@ class CreateDocument extends CreateRecord
     protected function handleRecordCreation(array $data): Document
     {
         $company = app(CompanyContext::class)->resolve(request());
-
-        if ($data['document_type'] === 'sithasi') {
-            $company->update(Arr::only($data, [
-                'nadu_ankaya_format',
-                'teeraka',
-                'comasaris_id',
-                'wibhaga_dinaya',
-                'welawa',
-            ]));
-        }
-
-        if (in_array($data['document_type'], ['envelope', 'thinduwa_yawima'], true)) {
-            $company->update(Arr::only($data, ['teeraka_name_with_initials']));
-        }
-
-        if ($data['document_type'] === 'thirakawara_journal') {
-            $company->update(Arr::only($data, [
-                'samithiya_lipinaya',
-                'niyojithaya', 'niyojithaya_lipinaya_1', 'niyojithaya_lipinaya_2',
-                'niyojithaya_lipinaya_3', 'first_sithasiya_date', 'first_sithasiya_post_office',
-                'first_sithasiya_receipt_no', 'second_sithasiya_date',
-                'second_sithasiya_post_office', 'second_sithasiya_receipt_no',
-            ]));
-        }
-
-        if ($data['document_type'] === 'mul_kola_2') {
-            $company->update(Arr::only($data, [
-                'nadu_ankaya_format',
-                'samithiya_lipinaya',
-                'niyojithaya',
-                'niyojithaya_lipinaya_1',
-                'niyojithaya_lipinaya_2',
-                'niyojithaya_lipinaya_3',
-            ]));
-        }
-
-        if (in_array($data['document_type'], ['thinduwa_written', 'thinduwa_yawima'], true)) {
-            $company->update(Arr::only($data, [
-                'thinduwa_labadena_dinaya',
-                'gewia_yuthu_dinaya',
-                'abiyachana_idiripath_kala_yuthu_dinaya',
-                'apal_gasthu',
-            ]));
-        }
-
-        if (in_array($data['document_type'], ['wibaga_dinaya_1', 'wibaga_dinaya_2'], true)) {
-            $company->update(Arr::only($data, [
-                'first_sithasiya_date',
-                'second_sithasiya_date',
-                'wibaga_sthanaya',
-                'niyojithaya',
-            ]));
-        }
 
         if (in_array($data['document_type'], ['sithasi', 'statement', 'cover_page', 'envelope', 'thinduwa_yawima', 'thinduwa_written', 'thirakawara_journal', 'mudritha_pradanaya', 'mudritha_pradanaya_second_page', 'wibaga_dinaya_1', 'wibaga_dinaya_2', 'mul_kola_2', 'hethupata'], true)) {
             $naduIds = $data['scope'] === 'all'
