@@ -3,7 +3,6 @@
 namespace App\Filament\Statement\Resources\Statements\Tables;
 
 use App\Filament\Statement\Resources\Statements\StatementCaseResource;
-use Filament\Actions\Action;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Table;
 
@@ -12,6 +11,9 @@ class StatementCasesTable
     public static function configure(Table $table): Table
     {
         return $table
+            ->recordUrl(fn ($record): string => StatementCaseResource::getUrl('createStatement', [
+                'record' => $record->getKey(),
+            ]))
             ->columns([
                 TextColumn::make('nadu_ankaya')
                     ->label('Case Number')
@@ -28,15 +30,6 @@ class StatementCasesTable
                 TextColumn::make('dun_dinaya')
                     ->label('Loan Date')
                     ->date(),
-            ])
-            ->recordActions([
-                Action::make('generateStatement')
-                    ->label('Generate Statement')
-                    ->icon('heroicon-o-document-text')
-                    ->color('success')
-                    ->url(fn ($record): string => StatementCaseResource::getUrl('createStatement', [
-                        'record' => $record->getKey(),
-                    ])),
             ])
             ->paginated(false);
     }
