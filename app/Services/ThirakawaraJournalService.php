@@ -48,6 +48,7 @@ class ThirakawaraJournalService
         $values = [
             'thirakawara_journal_block' => '',
             '/thirakawara_journal_block' => '',
+            'අද_දිනය' => now()->format('Y/m/d'),
             'තීරකවරයා_පත්කල_දිනය' => $this->formatDate($commissionerAppointmentDate),
             'පළමු_සිතාසි_දිනය' => $this->formatDate($templateValues['first_sithasiya_date'] ?? $company?->first_sithasiya_date),
             'පළමු_සිතාසි_තැපැල්_කාර්යාලය' => $templateValues['first_sithasiya_post_office'] ?? $company?->first_sithasiya_post_office ?? '',
