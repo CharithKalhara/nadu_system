@@ -52,6 +52,7 @@ class ThirakawaraJournalService
             'පළමු_සිතාසි_දිනය' => $this->formatDate($templateValues['first_sithasiya_date'] ?? $company?->first_sithasiya_date),
             'පළමු_සිතාසි_තැපැල්_කාර්යාලය' => $templateValues['first_sithasiya_post_office'] ?? $company?->first_sithasiya_post_office ?? '',
             'දෙවන_සිතාසි_තැපැල්_කාර්යාලය' => $templateValues['second_sithasiya_post_office'] ?? $company?->second_sithasiya_post_office ?? '',
+            'දෙවන_සිතාසි_දිනය' => $this->formatDate($templateValues['second_sithasiya_date'] ?? $company?->second_sithasiya_date),
             'තීන්දුව_ලබාදෙන_දිනය' => $this->formatDate($company?->thinduwa_labadena_dinaya),
             'නඩු_අංකය_ format' => $company?->nadu_ankaya_format ?? '',
             'නඩු_අංකය' => $case->nadu_ankaya ?? '',
