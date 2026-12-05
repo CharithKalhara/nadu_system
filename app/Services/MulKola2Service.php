@@ -16,9 +16,20 @@ class MulKola2Service
     {
         $template = new TemplateProcessor(storage_path('app/documents/mul_kola_2.docx'));
         $company = app(CompanyContext::class)->company();
+        $commissionerOffice = $company?->comasaris;
+        $officeName = trim((string) ($commissionerOffice?->comasaris_karyalaya_name ?? ''));
+        $officeSuffix = "\u{0D9A}\u{0DCF}\u{0DBB}\u{0DCA}\u{0DBA}\u{0DCF}\u{0DBD}\u{0DBA}";
+
+        if (str_ends_with($officeName, $officeSuffix)) {
+            $officeName = trim(substr($officeName, 0, -strlen($officeSuffix)));
+        }
 
         $template->setValue('first_pages_block', '');
         $template->setValue('/first_pages_block', '');
+        $template->setValue('කොමසාරිස්_කාර්යාලය', $officeName);
+        $template->setValue('කොමසාරිස්', $commissionerOffice?->comasaris_name ?? '');
+        $template->setValue('කොමසාරිස්_ආමන්ත්‍රණය', $commissionerOffice?->commissioner_title ?? '');
+        $template->setValue('තීරකවරයා_පත්කල_දිනය', $commissionerOffice?->appointed_date?->format('Y/m/d') ?? '');
         $template->setValue('නඩු_අංකය_ format ', $templateValues['nadu_ankaya_format'] ?? $company?->nadu_ankaya_format ?? '');
         $template->setValue('නඩු_අංකය', $case->nadu_ankaya ?? '');
         $template->setValue('සමිතිය', $company?->company_name ?? '');
