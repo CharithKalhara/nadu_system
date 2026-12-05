@@ -44,9 +44,11 @@ class ThirakawaraJournalService
     public function fillTemplate(TemplateProcessor $template, Nadu $case, array $templateValues = []): void
     {
         $company = app(CompanyContext::class)->company();
+        $commissionerAppointmentDate = $company?->comasaris?->appointed_date;
         $values = [
             'thirakawara_journal_block' => '',
             '/thirakawara_journal_block' => '',
+            'තීරකවරයා_පත්කල_දිනය' => $this->formatDate($commissionerAppointmentDate),
             'නඩු_අංකය_ format' => $company?->nadu_ankaya_format ?? '',
             'නඩු_අංකය' => $case->nadu_ankaya ?? '',
             'තීරක' => $company?->teeraka_name_with_initials ?? $company?->teeraka ?? '',
