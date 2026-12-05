@@ -39,8 +39,8 @@ class CommissionerOfficeResource extends Resource
             Select::make('commissioner_title')
                 ->label('ආමන්ත්‍රණය')
                 ->options([
-                    "\u{0DB8}\u{0DBA}\u{0DCF}" => "\u{0DB8}\u{0DBA}\u{0DCF}",
-                    "\u{0DB8}\u{0DD2}\u{0DBA}" => "\u{0DB8}\u{0DD2}\u{0DBA}",
+                    'මහතා' => 'මහතා',
+                    'මහත්මිය' => 'මහත්මිය',
                 ])
                 ->required(),
             TextInput::make('gazette_number')

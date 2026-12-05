@@ -46,7 +46,11 @@ class BulkMulKola2Service extends BulkThinduwaWrittenService
             '/first_pages_block' => '',
             'කොමසාරිස්_කාර්යාලය' => $officeName,
             'කොමසාරිස්' => $commissionerOffice?->comasaris_name,
-            'කොමසාරිස්_ආමන්ත්‍රණය' => $commissionerOffice?->commissioner_title,
+            'කොමසාරිස්_ආමන්ත්‍රණය' => match (trim((string) ($commissionerOffice?->commissioner_title ?? ''))) {
+                'මයා' => 'මහතා',
+                'මිය' => 'මහත්මිය',
+                default => trim((string) ($commissionerOffice?->commissioner_title ?? '')),
+            },
             'තීරකවරයා_පත්කල_දිනය' => $commissionerOffice?->appointed_date?->format('Y/m/d'),
             'නඩු_අංකය_ format ' => $templateValues['nadu_ankaya_format'] ?? $company?->nadu_ankaya_format,
             'නඩු_අංකය' => $case->nadu_ankaya,

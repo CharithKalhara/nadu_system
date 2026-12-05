@@ -28,7 +28,11 @@ class MulKola2Service
         $template->setValue('/first_pages_block', '');
         $template->setValue('කොමසාරිස්_කාර්යාලය', $officeName);
         $template->setValue('කොමසාරිස්', $commissionerOffice?->comasaris_name ?? '');
-        $template->setValue('කොමසාරිස්_ආමන්ත්‍රණය', $commissionerOffice?->commissioner_title ?? '');
+        $template->setValue('කොමසාරිස්_ආමන්ත්‍රණය', match (trim((string) ($commissionerOffice?->commissioner_title ?? ''))) {
+            'මයා' => 'මහතා',
+            'මිය' => 'මහත්මිය',
+            default => trim((string) ($commissionerOffice?->commissioner_title ?? '')),
+        });
         $template->setValue('තීරකවරයා_පත්කල_දිනය', $commissionerOffice?->appointed_date?->format('Y/m/d') ?? '');
         $template->setValue('නඩු_අංකය_ format ', $templateValues['nadu_ankaya_format'] ?? $company?->nadu_ankaya_format ?? '');
         $template->setValue('නඩු_අංකය', $case->nadu_ankaya ?? '');
